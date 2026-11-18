@@ -8,16 +8,21 @@ from pydantic import BaseModel
 
 from app.analysis.result import Result
 from app.domain.numbers import MValue, fmt_fraction
+from app.analysis.compare import Comparison
 from app.analysis.sensitivity import Range, Sensitivity
+from app.solvers.revised import RevisedStep
 from app.domain.problem import ProblemIn
 from app.graphical.geometry import GraphData
 from app.solvers.big_m import RowOp, TableauStep
 from app.standardize.standard_form import StandardForm
 
 
+Method = Literal["big_m", "revised", "both"]
+
+
 class SolveRequest(BaseModel):
     problem: ProblemIn
-    method: Literal["big_m"] = "big_m"
+    method: Method = "big_m"
     mode: Literal["direct", "steps"]
 
 
@@ -95,6 +100,7 @@ class SolutionOut(BaseModel):
 
 
 class SolveResponse(BaseModel):
+    method: Method
     status: Literal["optimal", "infeasible", "unbounded", "iteration_limit"]
     multiple: bool
     degenerate: bool
@@ -107,6 +113,8 @@ class SolveResponse(BaseModel):
     graph: GraphOut | None
     graph_notice: str | None
     sensitivity: SensitivityOut | None
+    revised_steps: list[RevisedStepOut] | None
+    comparison: ComparisonOut | None
 
 
 class LineOut(BaseModel):
@@ -178,6 +186,42 @@ class SensitivityOut(BaseModel):
     constraints: list[ConstraintSensOut]
     variables: list[VariableSensOut]
     notes: list[str]
+
+
+class RevisedStepOut(BaseModel):
+    index: int
+    kind: Literal["initial", "iteration", "final"]
+    basis: list[str]
+    B: list[list[str]]
+    B_inv: list[list[str]]
+    c_B: list[MValueOut]
+    x_B: list[str]
+    z: MValueOut
+    y: list[MValueOut]
+    evaluators: list[MValueOut]
+    column: list[str] | None
+    E: list[list[str]] | None
+    tableau: StepOut
+
+
+class ComparisonRowOut(BaseModel):
+    iteration: int
+    basis_big_m: list[str]
+    basis_revised: list[str]
+    entering: str
+    leaving: str
+    z_big_m: MValueOut
+    z_revised: MValueOut
+
+
+class ComparisonOut(BaseModel):
+    rows: list[ComparisonRowOut]
+    iterations_big_m: int
+    iterations_revised: int
+    entries_per_iteration_big_m: int
+    entries_per_iteration_revised: int
+    same_path: bool
+    summary: str
 
 
 class FieldErrorOut(BaseModel):
@@ -318,6 +362,51 @@ def sensitivity_out(s: Sensitivity) -> SensitivityOut:
     )
 
 
+def _mat(M) -> list[list[str]]:
+    return [[fmt_fraction(v) for v in row] for row in M]
+
+
+def revised_step_out(sf: StandardForm, s: RevisedStep) -> RevisedStepOut:
+    return RevisedStepOut(
+        index=s.index,
+        kind=s.kind,
+        basis=[sf.columns[j].name for j in s.basis],
+        B=_mat(s.B),
+        B_inv=_mat(s.B_inv),
+        c_B=[_m(v) for v in s.c_B],
+        x_B=[fmt_fraction(v) for v in s.x_B],
+        z=_m(s.z),
+        y=[_m(v) for v in s.y],
+        evaluators=[_m(v) for v in s.evaluators],
+        column=None if s.column is None else [fmt_fraction(v) for v in s.column],
+        E=None if s.E is None else _mat(s.E),
+        tableau=step_out(sf, s.tableau),
+    )
+
+
+def comparison_out(c: Comparison) -> ComparisonOut:
+    return ComparisonOut(
+        rows=[
+            ComparisonRowOut(
+                iteration=r.iteration,
+                basis_big_m=r.basis_big_m,
+                basis_revised=r.basis_revised,
+                entering=r.entering,
+                leaving=r.leaving,
+                z_big_m=_m(r.z_big_m),
+                z_revised=_m(r.z_revised),
+            )
+            for r in c.rows
+        ],
+        iterations_big_m=c.iterations_big_m,
+        iterations_revised=c.iterations_revised,
+        entries_per_iteration_big_m=c.entries_per_iteration_big_m,
+        entries_per_iteration_revised=c.entries_per_iteration_revised,
+        same_path=c.same_path,
+        summary=c.summary,
+    )
+
+
 def solve_response(
     sf: StandardForm,
     steps: list[TableauStep],
@@ -326,12 +415,16 @@ def solve_response(
     graph: GraphData | None = None,
     n: int = 2,
     sensitivity: Sensitivity | None = None,
+    method: str = "big_m",
+    revised: list[RevisedStep] | None = None,
+    comparison: Comparison | None = None,
 ) -> SolveResponse:
     def vars_out(vs):
         return [VarValueOut(name=v.name, value=fmt_fraction(v.value)) for v in vs]
 
     with_steps = mode == "steps"
     return SolveResponse(
+        method=method,  # type: ignore[arg-type]
         status=result.status,  # type: ignore[arg-type]
         multiple=result.multiple,
         degenerate=result.degenerate,
@@ -341,7 +434,7 @@ def solve_response(
             notes=sf.notes,
             minimize=sf.minimize,
         ),
-        steps=[step_out(sf, s) for s in steps] if with_steps else None,
+        steps=[step_out(sf, s) for s in steps] if with_steps and method != "revised" else None,
         alternative_steps=[step_out(sf, s) for s in result.alternative_steps]
         if with_steps and result.alternative_steps
         else None,
@@ -366,4 +459,6 @@ def solve_response(
         if n == 2
         else f"El método gráfico solo aplica con 2 variables (este problema tiene {n}).",
         sensitivity=None if sensitivity is None else sensitivity_out(sensitivity),
+        revised_steps=[revised_step_out(sf, s) for s in revised] if with_steps and revised else None,
+        comparison=None if comparison is None else comparison_out(comparison),
     )

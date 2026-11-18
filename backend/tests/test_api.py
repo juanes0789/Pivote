@@ -134,3 +134,44 @@ def test_sensitivity_in_response():
     }
     body = client.post("/api/v1/solve", json={"problem": infeasible, "mode": "direct"}).json()
     assert body["sensitivity"] is None
+
+
+P2_JSON = {
+    "sense": "min",
+    "objective": ["4", "1"],
+    "constraints": [
+        {"coefficients": ["3", "1"], "relation": "=", "rhs": "3"},
+        {"coefficients": ["4", "3"], "relation": ">=", "rhs": "6"},
+        {"coefficients": ["-1", "-2"], "relation": ">=", "rhs": "-4"},
+    ],
+}
+
+
+def test_method_revised_p1():
+    body = client.post("/api/v1/solve", json={"problem": P1, "mode": "steps", "method": "revised"}).json()
+    assert body["method"] == "revised"
+    assert body["steps"] is None
+    assert len(body["revised_steps"]) == 3
+    first = body["revised_steps"][0]
+    assert first["B_inv"][0] == ["1", "0", "0"]
+    assert first["tableau"]["pivot"] == "3"
+    assert body["solution"]["z"] == "3380"
+    assert body["comparison"] is None
+
+
+def test_method_both_p2():
+    body = client.post("/api/v1/solve", json={"problem": P2_JSON, "mode": "steps", "method": "both"}).json()
+    comp = body["comparison"]
+    assert comp["same_path"] is True
+    assert comp["iterations_big_m"] == comp["iterations_revised"] == 3
+    assert len(comp["rows"]) == 3
+    assert comp["rows"][0]["entering"] == "X1" and comp["rows"][0]["leaving"] == "R1"
+    assert body["steps"] is not None and body["revised_steps"] is not None
+
+
+def test_compare_entries():
+    body = client.post("/api/v1/solve", json={"problem": P1, "mode": "direct", "method": "both"}).json()
+    comp = body["comparison"]
+    assert comp["entries_per_iteration_big_m"] == 4 * 6
+    assert comp["entries_per_iteration_revised"] == 3 * 3 + 3 + 5
+    assert "mismas bases" in comp["summary"]
