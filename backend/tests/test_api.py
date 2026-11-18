@@ -96,3 +96,23 @@ def test_row_operations_in_api():
     assert op["before"][-1] == {"a": "100", "b": "0"}
     assert op["after"][0] == {"a": "5/3", "b": "0"}
     assert body["steps"][0]["prep_operations"] == []
+
+
+def test_graph_in_response_p1():
+    body = client.post("/api/v1/solve", json={"problem": P1, "mode": "direct"}).json()
+    g = body["graph"]
+    assert len(g["vertices"]) == 4
+    assert g["path"][2] == {"step": 2, "x": "42", "y": "16", "feasible": True}
+    assert g["region"] == "bounded"
+    assert body["graph_notice"] is None
+
+
+def test_graph_null_for_three_vars():
+    p = {
+        "sense": "max",
+        "objective": ["3", "2", "5"],
+        "constraints": [{"coefficients": ["1", "2", "1"], "relation": "<=", "rhs": "430"}],
+    }
+    body = client.post("/api/v1/solve", json={"problem": p, "mode": "direct"}).json()
+    assert body["graph"] is None
+    assert body["graph_notice"] == "El método gráfico solo aplica con 2 variables (este problema tiene 3)."

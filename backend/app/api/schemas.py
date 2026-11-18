@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from app.analysis.result import Result
 from app.domain.numbers import MValue, fmt_fraction
 from app.domain.problem import ProblemIn
+from app.graphical.geometry import GraphData
 from app.solvers.big_m import RowOp, TableauStep
 from app.standardize.standard_form import StandardForm
 
@@ -102,6 +103,49 @@ class SolveResponse(BaseModel):
     alternative_steps: list[StepOut] | None
     solution: SolutionOut
     iterations: int
+    graph: GraphOut | None
+    graph_notice: str | None
+
+
+class LineOut(BaseModel):
+    index: int
+    label: str
+    a1: str
+    a2: str
+    b: str
+    relation: str
+    p1: list[str] | None
+    p2: list[str] | None
+    redundant: bool
+
+
+class VertexOut(BaseModel):
+    label: str
+    x: str
+    y: str
+    z: str
+    optimal: bool
+
+
+class PathPointOut(BaseModel):
+    step: int
+    x: str
+    y: str
+    feasible: bool
+
+
+class GraphOut(BaseModel):
+    xmax: str
+    ymax: str
+    lines: list[LineOut]
+    region: Literal["bounded", "unbounded", "empty"]
+    polygon: list[list[str]]
+    vertices: list[VertexOut]
+    z_line: list[list[str]] | None
+    optimal_segment: list[list[str]] | None
+    path: list[PathPointOut]
+    c: list[str]
+    sense: Literal["max", "min"]
 
 
 class FieldErrorOut(BaseModel):
@@ -170,8 +214,49 @@ def step_out(sf: StandardForm, s: TableauStep) -> StepOut:
     )
 
 
+def _pt(q) -> list[str]:
+    return [fmt_fraction(q[0]), fmt_fraction(q[1])]
+
+
+def graph_out(g: GraphData) -> GraphOut:
+    return GraphOut(
+        xmax=fmt_fraction(g.xmax),
+        ymax=fmt_fraction(g.ymax),
+        lines=[
+            LineOut(
+                index=l.index,
+                label=l.label,
+                a1=fmt_fraction(l.a1),
+                a2=fmt_fraction(l.a2),
+                b=fmt_fraction(l.b),
+                relation=l.relation,
+                p1=None if l.p1 is None else _pt(l.p1),
+                p2=None if l.p2 is None else _pt(l.p2),
+                redundant=l.redundant,
+            )
+            for l in g.lines
+        ],
+        region=g.region,
+        polygon=[_pt(q) for q in g.polygon],
+        vertices=[
+            VertexOut(label=v.label, x=fmt_fraction(v.x), y=fmt_fraction(v.y), z=fmt_fraction(v.z), optimal=v.optimal)
+            for v in g.vertices
+        ],
+        z_line=None if g.z_line is None else [_pt(q) for q in g.z_line],
+        optimal_segment=None if g.optimal_segment is None else [_pt(q) for q in g.optimal_segment],
+        path=[PathPointOut(step=pt.step, x=fmt_fraction(pt.x), y=fmt_fraction(pt.y), feasible=pt.feasible) for pt in g.path],
+        c=[fmt_fraction(g.c[0]), fmt_fraction(g.c[1])],
+        sense=g.sense,  # type: ignore[arg-type]
+    )
+
+
 def solve_response(
-    sf: StandardForm, steps: list[TableauStep], result: Result, mode: str
+    sf: StandardForm,
+    steps: list[TableauStep],
+    result: Result,
+    mode: str,
+    graph: GraphData | None = None,
+    n: int = 2,
 ) -> SolveResponse:
     def vars_out(vs):
         return [VarValueOut(name=v.name, value=fmt_fraction(v.value)) for v in vs]
@@ -207,4 +292,8 @@ def solve_response(
             alternative=None if result.alternative is None else vars_out(result.alternative),
         ),
         iterations=sum(1 for s in steps if s.entering is not None and s.leaving_row is not None),
+        graph=None if graph is None else graph_out(graph),
+        graph_notice=None
+        if n == 2
+        else f"El método gráfico solo aplica con 2 variables (este problema tiene {n}).",
     )

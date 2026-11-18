@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from app.analysis.result import build_result
 from app.api.schemas import ErrorResponse, ExampleOut, SolveRequest, SolveResponse, solve_response
 from app.domain.problem import ProblemValidationError, parse_problem
+from app.graphical.geometry import graph_2d
 from app.solvers.big_m import solve_big_m
 from app.standardize.standard_form import to_standard_form
 
@@ -36,7 +37,8 @@ def solve(req: SolveRequest):
     sf = to_standard_form(problem)
     run = solve_big_m(sf)
     result = build_result(problem, sf, run)
-    return solve_response(sf, run.steps, result, req.mode)
+    graph = graph_2d(problem, sf, run.steps, result)
+    return solve_response(sf, run.steps, result, req.mode, graph, problem.n)
 
 
 @router.get("/examples", response_model=list[ExampleOut])
