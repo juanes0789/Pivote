@@ -1,6 +1,8 @@
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
@@ -19,3 +21,24 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(router)
+
+
+_PYDANTIC_MESSAGES = {
+    "missing": "Este campo es obligatorio.",
+    "literal_error": "Valor no permitido.",
+    "string_type": "Debe ser texto con un número (ej. \"3\" o \"1/2\").",
+    "list_type": "Debe ser una lista.",
+}
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    errors = []
+    for err in exc.errors():
+        loc = [p for p in err["loc"] if p not in ("body",)]
+        if loc and loc[0] == "problem":
+            loc = loc[1:]
+        errors.append(
+            {"path": loc, "message": _PYDANTIC_MESSAGES.get(err["type"], "Valor inválido.")}
+        )
+    return JSONResponse(status_code=422, content={"errors": errors})

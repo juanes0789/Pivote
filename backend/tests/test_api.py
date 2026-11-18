@@ -1,0 +1,79 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+P1 = {
+    "sense": "max",
+    "objective": ["50", "80"],
+    "constraints": [
+        {"coefficients": ["2", "1"], "relation": "<=", "rhs": "100"},
+        {"coefficients": ["1", "3"], "relation": "<=", "rhs": "90"},
+        {"coefficients": ["0", "1"], "relation": "<=", "rhs": "40"},
+    ],
+}
+
+
+def test_solve_steps_p1():
+    r = client.post("/api/v1/solve", json={"problem": P1, "mode": "steps"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "optimal"
+    assert body["solution"]["z"] == "3380"
+    assert len(body["steps"]) == 3
+    assert body["steps"][0]["pivot"] == "3"
+    assert body["steps"][0]["basis"] == ["S1", "S2", "S3"]
+    assert body["steps"][0]["z_row"][1] == {"a": "-80", "b": "0"}
+    assert body["standard_form"]["columns"][0] == {"name": "X1", "kind": "decision", "constraint": None}
+    assert body["iterations"] == 2
+
+
+def test_solve_direct_has_no_steps():
+    body = client.post("/api/v1/solve", json={"problem": P1, "mode": "direct"}).json()
+    assert body["steps"] is None
+    assert body["alternative_steps"] is None
+    assert body["solution"]["variables"] == [{"name": "X1", "value": "42"}, {"name": "X2", "value": "16"}]
+
+
+def test_solve_validation_422():
+    bad = {**P1, "objective": ["1", "abc"]}
+    r = client.post("/api/v1/solve", json={"problem": bad, "mode": "direct"})
+    assert r.status_code == 422
+    assert r.json()["errors"][0]["path"] == ["objective", 1]
+
+
+def test_missing_field_422_spanish():
+    bad = {"sense": "max", "objective": ["1"]}
+    r = client.post("/api/v1/solve", json={"problem": bad, "mode": "direct"})
+    assert r.status_code == 422
+    err = r.json()["errors"][0]
+    assert err["path"] == ["constraints"]
+    assert err["message"] == "Este campo es obligatorio."
+
+
+def test_comma_decimal_422():
+    bad = {**P1, "objective": ["0,5", "1"]}
+    r = client.post("/api/v1/solve", json={"problem": bad, "mode": "direct"})
+    assert r.status_code == 422
+    assert "punto decimal" in r.json()["errors"][0]["message"]
+
+
+def test_infeasible_has_null_z():
+    p = {
+        "sense": "max",
+        "objective": ["1", "1"],
+        "constraints": [
+            {"coefficients": ["1", "1"], "relation": "<=", "rhs": "2"},
+            {"coefficients": ["1", "1"], "relation": ">=", "rhs": "5"},
+        ],
+    }
+    body = client.post("/api/v1/solve", json={"problem": p, "mode": "steps"}).json()
+    assert body["status"] == "infeasible"
+    assert body["solution"]["z"] is None
+
+
+def test_examples():
+    body = client.get("/api/v1/examples").json()
+    assert [e["id"] for e in body] == [1, 2, 3, 4, 5, 6, 7]
+    assert body[1]["problem"]["sense"] == "min"
