@@ -43,7 +43,12 @@ const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉";
 
 /** "X12" → "X₁₂", "S3" → "S₃". */
 export function subName(name: string): string {
-  return name.replace(/\d+$/, (d) => d.split("").map((c) => SUBSCRIPTS[Number(c)]).join(""));
+  return name.replace(/\d+$/, (d) =>
+    d
+      .split("")
+      .map((c) => SUBSCRIPTS[Number(c)])
+      .join(""),
+  );
 }
 
 /** Subíndices para X/S/R numeradas dentro de un texto libre ("Entra X2" → "Entra X₂"). */

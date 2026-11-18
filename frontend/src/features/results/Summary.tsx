@@ -18,15 +18,15 @@ export function Summary({ result }: { result: SolveResponse }) {
       <div className="flex flex-col gap-4">
         <div>
           <p className="text-sm text-soft">Valor óptimo</p>
-          <p className="text-4xl font-bold tabular-nums">
-            Z = {fmtFrac(solution.z, mode)}
-          </p>
+          <p className="text-4xl font-bold tabular-nums">Z = {fmtFrac(solution.z, mode)}</p>
         </div>
         <table className="num w-full max-w-xs border-separate border-spacing-0">
           <thead>
             <tr className="text-sm text-soft">
               <th className="border-b-2 border-ink px-2 py-1.5 text-left font-semibold">Variable</th>
-              <th className="border-b-2 border-ink px-2 py-1.5 text-right font-semibold">{alt ? "Solución 1" : "Valor"}</th>
+              <th className="border-b-2 border-ink px-2 py-1.5 text-right font-semibold">
+                {alt ? "Solución 1" : "Valor"}
+              </th>
               {alt && <th className="border-b-2 border-ink px-2 py-1.5 text-right font-semibold">Solución alterna</th>}
             </tr>
           </thead>
@@ -61,7 +61,9 @@ export function Summary({ result }: { result: SolveResponse }) {
                   {problem?.constraints[c.index] ? constraintLine(problem.constraints[c.index]) : ""}
                 </td>
                 <td className="border-b border-line px-2 py-1.5">
-                  {c.variable ? `${c.kind === "holgura" ? "Holgura" : "Exceso"} ${subName(c.variable)}` : "— (igualdad)"}
+                  {c.variable
+                    ? `${c.kind === "holgura" ? "Holgura" : "Exceso"} ${subName(c.variable)}`
+                    : "— (igualdad)"}
                 </td>
                 <td className="border-b border-line px-2 py-1.5 text-right">{fmtFrac(c.value, mode)}</td>
                 <td className="border-b border-line px-2 py-1.5">

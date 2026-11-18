@@ -88,18 +88,18 @@ export const useProblem = create<State & Actions>()((set) => {
     ...initialState(),
     setSense: (sense) => edit((p) => ({ ...p, sense }), []),
     setObjective: (j, v) =>
-      edit((p) => ({ ...p, objective: p.objective.map((x, k) => (k === j ? v : x)) }), [
-        errorKey(["objective", j]),
-        "objective",
-      ]),
+      edit(
+        (p) => ({ ...p, objective: p.objective.map((x, k) => (k === j ? v : x)) }),
+        [errorKey(["objective", j]), "objective"],
+      ),
     setCoef: (i, j, v) =>
       edit(
-        (p) =>
-          mapConstraint(p, i, (c) => ({ ...c, coefficients: c.coefficients.map((x, k) => (k === j ? v : x)) })),
+        (p) => mapConstraint(p, i, (c) => ({ ...c, coefficients: c.coefficients.map((x, k) => (k === j ? v : x)) })),
         [errorKey(["constraints", i, "coefficients", j]), errorKey(["constraints", i, "coefficients"])],
       ),
     setRelation: (i, relation) => edit((p) => mapConstraint(p, i, (c) => ({ ...c, relation })), []),
-    setRhs: (i, v) => edit((p) => mapConstraint(p, i, (c) => ({ ...c, rhs: v })), [errorKey(["constraints", i, "rhs"])]),
+    setRhs: (i, v) =>
+      edit((p) => mapConstraint(p, i, (c) => ({ ...c, rhs: v })), [errorKey(["constraints", i, "rhs"])]),
     addVariable: () =>
       edit((p) =>
         p.objective.length >= MAX_VARIABLES
@@ -132,7 +132,14 @@ export const useProblem = create<State & Actions>()((set) => {
     removeConstraint: (i) =>
       edit((p) => (p.constraints.length <= 1 ? p : { ...p, constraints: p.constraints.filter((_, k) => k !== i) })),
     loadProblem: (problem) =>
-      set({ problem: structuredClone(problem), result: null, solvedProblem: null, solvedMode: null, fieldErrors: {}, editorOpen: true }),
+      set({
+        problem: structuredClone(problem),
+        result: null,
+        solvedProblem: null,
+        solvedMode: null,
+        fieldErrors: {},
+        editorOpen: true,
+      }),
     setMode: (mode) => set({ mode }),
     setResult: (result, solvedProblem, solvedMode) =>
       set({ result, solvedProblem: structuredClone(solvedProblem), solvedMode, fieldErrors: {}, editorOpen: false }),

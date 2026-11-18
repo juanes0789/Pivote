@@ -181,16 +181,20 @@ def graph_2d(p: Problem, sf: StandardForm, steps: list[TableauStep], result: Res
         xmax, ymax = 2 * xmax, 2 * ymax
 
     # Región: la caja recortada por cada semiplano.
-    polygon: list[Point] = []
-    if not empty:
-        polygon = [(Fraction(0), Fraction(0)), (xmax, Fraction(0)), (xmax, ymax), (Fraction(0), ymax)]
-        for (a1, a2), rel, b in zip(p.A, p.relations, p.b):
+    def region(skip: int | None = None) -> list[Point]:
+        poly = [(Fraction(0), Fraction(0)), (xmax, Fraction(0)), (xmax, ymax), (Fraction(0), ymax)]
+        for i, ((a1, a2), rel, b) in enumerate(zip(p.A, p.relations, p.b)):
+            if i == skip:
+                continue
             if rel in ("<=", "="):
-                polygon = _clip(polygon, a1, a2, b)
+                poly = _clip(poly, a1, a2, b)
             if rel in (">=", "="):
-                polygon = _clip(polygon, -a1, -a2, -b)
-            if not polygon:
+                poly = _clip(poly, -a1, -a2, -b)
+            if not poly:
                 break
+        return poly
+
+    polygon: list[Point] = region() if not empty else []
 
     # Vértices ordenados alrededor del centro, empezando por el origen si es vértice.
     vertices: list[Vertex] = []
@@ -210,7 +214,8 @@ def graph_2d(p: Problem, sf: StandardForm, steps: list[TableauStep], result: Res
 
     lines = []
     for i, ((a1, a2), rel, b) in enumerate(zip(p.A, p.relations, p.b)):
-        on_line = sum(1 for q in found if a1 * q[0] + a2 * q[1] == b) if not empty else 2
+        # Redundante: quitarla no cambia la región factible.
+        redundant = not empty and set(region(skip=i)) == set(polygon)
         seg = _segment_in_box(a1, a2, b, xmax, ymax)
         lines.append(
             Line(
@@ -222,7 +227,7 @@ def graph_2d(p: Problem, sf: StandardForm, steps: list[TableauStep], result: Res
                 relation=rel,
                 p1=seg[0] if seg else None,
                 p2=seg[1] if seg else None,
-                redundant=not (a1 == 0 and a2 == 0) and on_line < 2,
+                redundant=redundant,
             )
         )
 

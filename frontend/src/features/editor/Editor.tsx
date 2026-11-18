@@ -34,7 +34,11 @@ function NumberInput({
         }`}
       />
       {error && (
-        <span id={`${id}-err`} title={error} className="mt-0.5 w-[4.5rem] text-right text-[11px] leading-tight text-red">
+        <span
+          id={`${id}-err`}
+          title={error}
+          className="mt-0.5 w-[4.5rem] text-right text-[11px] leading-tight text-red"
+        >
           <span className="sr-only">{error}</span>
           <span aria-hidden>{error.startsWith("El campo está vacío") ? "Vacío" : "No válido"}</span>
         </span>

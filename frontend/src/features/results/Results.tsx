@@ -2,6 +2,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { isStale, useProblem } from "../../store/problem";
 import { Segmented } from "../../ui/Segmented";
 import { useSolve } from "../editor/useSolve";
+import { GraphPanel } from "./GraphPanel";
 import { SpecialCaseBanner } from "./SpecialCaseBanner";
 import { StepByStep } from "./StepByStep";
 import { Summary } from "./Summary";
@@ -30,6 +31,9 @@ export function Results() {
               Paso a paso
             </Tabs.Trigger>
           )}
+          <Tabs.Trigger value="graph" className={tabClass}>
+            Gráfico
+          </Tabs.Trigger>
         </Tabs.List>
         <div className="ml-auto py-2">
           <Segmented
@@ -56,6 +60,15 @@ export function Results() {
         <SpecialCaseBanner result={result} />
         <Tabs.Content value="summary">
           <Summary result={result} />
+        </Tabs.Content>
+        <Tabs.Content value="graph">
+          {result.graph ? (
+            <div className="max-w-2xl">
+              <GraphPanel graph={result.graph} />
+            </div>
+          ) : (
+            <p className="text-soft">{result.graph_notice}</p>
+          )}
         </Tabs.Content>
         {hasSteps && (
           <Tabs.Content value="steps">

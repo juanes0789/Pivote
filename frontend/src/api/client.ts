@@ -20,7 +20,9 @@ export class ApiValidationError extends Error {
 
 export class ApiNetworkError extends Error {
   constructor() {
-    super("No se pudo conectar con el servidor de cálculo. Revisa que el backend esté en ejecución e inténtalo de nuevo.");
+    super(
+      "No se pudo conectar con el servidor de cálculo. Revisa que el backend esté en ejecución e inténtalo de nuevo.",
+    );
   }
 }
 

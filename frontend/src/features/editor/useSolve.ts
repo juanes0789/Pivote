@@ -46,6 +46,7 @@ export function useSolve() {
     mutation.mutate({ problem: structuredClone(problem), mode });
   };
 
-  const networkError = mutation.error && !(mutation.error instanceof ApiValidationError) ? mutation.error.message : null;
+  const networkError =
+    mutation.error && !(mutation.error instanceof ApiValidationError) ? mutation.error.message : null;
   return { run, pending: mutation.isPending, networkError };
 }

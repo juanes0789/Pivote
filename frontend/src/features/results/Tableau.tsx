@@ -38,7 +38,9 @@ export function Tableau({
           borderLeft: `${W} solid ${G}`,
           borderRight: `${W} solid ${G}`,
           ...(row === -1 ? { borderTop: `${W} solid ${G}`, borderTopLeftRadius: 12, borderTopRightRadius: 12 } : {}),
-          ...(row === lastRow ? { borderBottom: `${W} solid ${G}`, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 } : {}),
+          ...(row === lastRow
+            ? { borderBottom: `${W} solid ${G}`, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }
+            : {}),
         };
 
   const rowStyle = (i: number, position: "first" | "middle" | "last"): React.CSSProperties =>
@@ -47,8 +49,12 @@ export function Tableau({
       : {
           borderTop: `${W} solid ${R}`,
           borderBottom: `${W} solid ${R}`,
-          ...(position === "first" ? { borderLeft: `${W} solid ${R}`, borderTopLeftRadius: 12, borderBottomLeftRadius: 12 } : {}),
-          ...(position === "last" ? { borderRight: `${W} solid ${R}`, borderTopRightRadius: 12, borderBottomRightRadius: 12 } : {}),
+          ...(position === "first"
+            ? { borderLeft: `${W} solid ${R}`, borderTopLeftRadius: 12, borderBottomLeftRadius: 12 }
+            : {}),
+          ...(position === "last"
+            ? { borderRight: `${W} solid ${R}`, borderTopRightRadius: 12, borderBottomRightRadius: 12 }
+            : {}),
         };
 
   const merge = (...styles: React.CSSProperties[]) => Object.assign({}, ...styles);
@@ -93,7 +99,11 @@ export function Tableau({
             <td className={`${cell} border-b border-line text-left`}>{zLabel}</td>
             <td className={`${cell} border-b border-line`}>1</td>
             {step.z_row.map((z, j) => (
-              <td key={j} className={`${cell} border-b border-line whitespace-nowrap`} style={j === enter ? colStyle(-2) : undefined}>
+              <td
+                key={j}
+                className={`${cell} border-b border-line whitespace-nowrap`}
+                style={j === enter ? colStyle(-2) : undefined}
+              >
                 {fmtM(z, mode)}
               </td>
             ))}

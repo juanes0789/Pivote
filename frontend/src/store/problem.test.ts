@@ -78,7 +78,11 @@ describe("useProblem", () => {
     s().setResult(fakeResult, s().problem, "steps");
     s().setRhs(0, "1");
     s().setFieldErrors([{ path: ["objective", 0], message: "x" }]);
-    s().loadProblem({ sense: "min", objective: ["1"], constraints: [{ coefficients: ["1"], relation: ">=", rhs: "3" }] });
+    s().loadProblem({
+      sense: "min",
+      objective: ["1"],
+      constraints: [{ coefficients: ["1"], relation: ">=", rhs: "3" }],
+    });
     expect(s().result).toBeNull();
     expect(isStale(s())).toBe(false);
     expect(s().fieldErrors).toEqual({});

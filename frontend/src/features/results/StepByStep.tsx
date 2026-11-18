@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SolveResponse, StepOut } from "../../api/client";
 import { subName, subText } from "../../lib/format";
+import { GraphPanel } from "./GraphPanel";
 import { RowOperations } from "./RowOperations";
 import { Tableau } from "./Tableau";
 
@@ -24,7 +25,12 @@ function buildStops(result: SolveResponse): Stop[] {
   }
   const alt = result.alternative_steps ?? [];
   alt.forEach((step, i) =>
-    stops.push({ kind: "alternative", label: i === 0 ? "Hacia la solución alterna" : "Solución alterna", step, last: i === alt.length - 1 }),
+    stops.push({
+      kind: "alternative",
+      label: i === 0 ? "Hacia la solución alterna" : "Solución alterna",
+      step,
+      last: i === alt.length - 1,
+    }),
   );
   return stops;
 }
@@ -96,7 +102,9 @@ export function StepByStep({ result }: { result: SolveResponse }) {
             aria-current={k === i ? "step" : undefined}
             onClick={() => setI(k)}
             className={`rounded px-2 py-1 text-sm ${
-              k === i ? "font-semibold text-ink underline decoration-blue decoration-[2.5px] underline-offset-[6px]" : "text-soft hover:text-ink"
+              k === i
+                ? "font-semibold text-ink underline decoration-blue decoration-[2.5px] underline-offset-[6px]"
+                : "text-soft hover:text-ink"
             }`}
           >
             {s.label}
@@ -114,62 +122,83 @@ export function StepByStep({ result }: { result: SolveResponse }) {
         <span className="ml-auto hidden text-xs text-soft md:inline">También con las flechas ← → del teclado</span>
       </nav>
 
-      {stop.kind === "standard" && first && (
-        <section className="flex flex-col gap-4">
-          <h3 className="text-base font-semibold">Forma estándar</h3>
-          <ul className="flex max-w-[72ch] list-disc flex-col gap-1 pl-5 leading-relaxed">
-            {result.standard_form.notes.map((n) => (
-              <li key={n}>{subText(n)}</li>
-            ))}
-          </ul>
-          <p className="text-sm text-soft">
-            Variables: {result.standard_form.columns.map((c) => subName(c.name)).join(", ")} — todas ≥ 0. Base inicial:{" "}
-            {first.basis.map(subName).join(", ")}.
-          </p>
-          <RowOperations
-            title="El renglón 0 se escribe en términos de las no básicas (se anulan las M de las artificiales):"
-            ops={first.prep_operations}
-            columns={columns}
-          />
-          <Tableau step={first} columns={columns} marks={false} minimize={minimize} />
-        </section>
-      )}
+      <div className={result.graph ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]" : ""}>
+        <div className="flex min-w-0 flex-col gap-5">
+          {stop.kind === "standard" && first && (
+            <section className="flex flex-col gap-4">
+              <h3 className="text-base font-semibold">Forma estándar</h3>
+              <ul className="flex max-w-[72ch] list-disc flex-col gap-1 pl-5 leading-relaxed">
+                {result.standard_form.notes.map((n) => (
+                  <li key={n}>{subText(n)}</li>
+                ))}
+              </ul>
+              <p className="text-sm text-soft">
+                Variables: {result.standard_form.columns.map((c) => subName(c.name)).join(", ")} — todas ≥ 0. Base
+                inicial: {first.basis.map(subName).join(", ")}.
+              </p>
+              <RowOperations
+                title="El renglón 0 se escribe en términos de las no básicas (se anulan las M de las artificiales):"
+                ops={first.prep_operations}
+                columns={columns}
+              />
+              <Tableau step={first} columns={columns} marks={false} minimize={minimize} />
+            </section>
+          )}
 
-      {(stop.kind === "iteration" || stop.kind === "alternative") && (
-        <section className="flex flex-col gap-4">
-          <h3 className="text-base font-semibold">{stop.label}</h3>
-          <Tableau step={stop.step} columns={columns} marks={stop.step.entering !== null} minimize={minimize} />
-          <Reasons step={stop.step} />
-          <RowOperations
-            title="Operaciones de fila para obtener el siguiente tablero, una por una:"
-            ops={stop.step.operations}
-            columns={columns}
-          />
-          {stop.kind === "alternative" && stop.last && <p className="text-blue">{subText(result.message)}</p>}
-        </section>
-      )}
+          {(stop.kind === "iteration" || stop.kind === "alternative") && (
+            <section className="flex flex-col gap-4">
+              <h3 className="text-base font-semibold">{stop.label}</h3>
+              <Tableau step={stop.step} columns={columns} marks={stop.step.entering !== null} minimize={minimize} />
+              <Reasons step={stop.step} />
+              <RowOperations
+                title="Operaciones de fila para obtener el siguiente tablero, una por una:"
+                ops={stop.step.operations}
+                columns={columns}
+              />
+              {stop.kind === "alternative" && stop.last && <p className="text-blue">{subText(result.message)}</p>}
+            </section>
+          )}
 
-      {stop.kind === "final" && (
-        <section className="flex flex-col gap-4">
-          <h3 className="text-base font-semibold">{stop.label}</h3>
-          <Tableau step={stop.step} columns={columns} marks={false} minimize={minimize} />
-          <p className="max-w-[68ch] leading-relaxed">
-            {result.status === "optimal"
-              ? "Todos los evaluadores del renglón 0 son ≥ 0: ninguna variable mejora Z al entrar, así que la solución es óptima."
-              : subText(result.message)}
-            {result.status === "optimal" && minimize && result.solution.z !== null && (
-              <>
-                {" "}
-                Como se maximizó −Z, el lado derecho del renglón 0 es −Z; por lo tanto Z = {result.solution.z.replace("-", "−")}.
-              </>
-            )}
-          </p>
-        </section>
-      )}
+          {stop.kind === "final" && (
+            <section className="flex flex-col gap-4">
+              <h3 className="text-base font-semibold">{stop.label}</h3>
+              <Tableau step={stop.step} columns={columns} marks={false} minimize={minimize} />
+              <p className="max-w-[68ch] leading-relaxed">
+                {result.status === "optimal"
+                  ? "Todos los evaluadores del renglón 0 son ≥ 0: ninguna variable mejora Z al entrar, así que la solución es óptima."
+                  : subText(result.message)}
+                {result.status === "optimal" && minimize && result.solution.z !== null && (
+                  <>
+                    {" "}
+                    Como se maximizó −Z, el lado derecho del renglón 0 es −Z; por lo tanto Z ={" "}
+                    {result.solution.z.replace("-", "−")}.
+                  </>
+                )}
+              </p>
+            </section>
+          )}
 
-      {stop.kind === "iteration" && stop.step.leaving_row === null && (
-        <p className="font-semibold text-red">{subText(result.message)}</p>
-      )}
+          {stop.kind === "iteration" && stop.step.leaving_row === null && (
+            <p className="font-semibold text-red">{subText(result.message)}</p>
+          )}
+        </div>
+        {result.graph && (
+          <aside className="self-start xl:sticky xl:top-4">
+            <h4 className="mb-2 text-sm font-semibold text-soft">Método gráfico: dónde está el simplex en este paso</h4>
+            <GraphPanel
+              graph={result.graph}
+              compact
+              upToStep={
+                stop.kind === "standard"
+                  ? (first?.index ?? 0)
+                  : stop.kind === "alternative"
+                    ? undefined
+                    : stop.step.index
+              }
+            />
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

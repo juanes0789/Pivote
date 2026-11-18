@@ -13,7 +13,11 @@ export function Segmented({
   onChange: (v: string) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex overflow-hidden rounded-md border-[1.5px] border-ink">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="inline-flex overflow-hidden rounded-md border-[1.5px] border-ink"
+    >
       {options.map((o) => {
         const on = o.value === value;
         return (

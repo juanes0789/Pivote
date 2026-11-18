@@ -78,3 +78,11 @@ def test_zero_row_line():
 
 def test_three_vars_none():
     assert graph(P3) is None
+
+
+def test_redundancy_means_removing_it_does_not_change_region():
+    from tests.helpers import P7
+
+    assert [l.redundant for l in graph(P5).lines] == [False, False]  # región no acotada
+    assert [l.redundant for l in graph(P2).lines] == [False, False, False]  # cierran el segmento
+    assert [l.redundant for l in graph(P7).lines] == [True, False]  # R1 solo toca en un vértice degenerado
