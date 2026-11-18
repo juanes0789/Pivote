@@ -1,7 +1,9 @@
 import * as Tabs from "@radix-ui/react-tabs";
+import { useState } from "react";
 import { isStale, useProblem } from "../../store/problem";
 import { Segmented } from "../../ui/Segmented";
 import { useSolve } from "../editor/useSolve";
+import { Comparison } from "./Comparison";
 import { GraphPanel } from "./GraphPanel";
 import { Sensitivity } from "./Sensitivity";
 import { SpecialCaseBanner } from "./SpecialCaseBanner";
@@ -17,8 +19,10 @@ export function Results() {
   const numMode = useProblem((s) => s.numMode);
   const setNumMode = useProblem((s) => s.setNumMode);
   const { run, pending } = useSolve();
+  const [engine, setEngine] = useState<"big_m" | "revised">("big_m");
   if (!result) return null;
-  const hasSteps = result.steps !== null;
+  const hasSteps = result.steps !== null || result.revised_steps !== null;
+  const shownEngine = result.method === "revised" ? "revised" : result.method === "both" ? engine : "big_m";
 
   return (
     <Tabs.Root defaultValue={hasSteps ? "steps" : "summary"} key={hasSteps ? "s" : "d"}>
@@ -38,6 +42,11 @@ export function Results() {
           <Tabs.Trigger value="sensitivity" className={tabClass}>
             Sensibilidad
           </Tabs.Trigger>
+          {result.comparison && (
+            <Tabs.Trigger value="compare" className={tabClass}>
+              Comparar
+            </Tabs.Trigger>
+          )}
         </Tabs.List>
         <div className="ml-auto py-2">
           <Segmented
@@ -77,9 +86,27 @@ export function Results() {
             <p className="text-soft">{result.graph_notice}</p>
           )}
         </Tabs.Content>
+        {result.comparison && (
+          <Tabs.Content value="compare">
+            <Comparison result={result} />
+          </Tabs.Content>
+        )}
         {hasSteps && (
           <Tabs.Content value="steps">
-            <StepByStep result={result} />
+            {result.method === "both" && (
+              <div className="mb-4">
+                <Segmented
+                  label="Método del paso a paso"
+                  value={engine}
+                  options={[
+                    { value: "big_m", label: "Gran M (tablero)" },
+                    { value: "revised", label: "Simplex revisado" },
+                  ]}
+                  onChange={(v) => setEngine(v as "big_m" | "revised")}
+                />
+              </div>
+            )}
+            <StepByStep key={shownEngine} result={result} engine={shownEngine} />
           </Tabs.Content>
         )}
       </div>

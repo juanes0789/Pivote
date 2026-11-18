@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ConstraintIn } from "../../api/client";
 import { getExamples } from "../../api/client";
 import { varName } from "../../lib/problemText";
-import { MAX_CONSTRAINTS, MAX_VARIABLES, errorKey, useProblem, type Mode } from "../../store/problem";
+import { MAX_CONSTRAINTS, MAX_VARIABLES, errorKey, useProblem, type Method, type Mode } from "../../store/problem";
 import { Segmented } from "../../ui/Segmented";
 import { useSolve } from "./useSolve";
 
@@ -64,6 +64,7 @@ function VarLabel({ j }: { j: number }) {
 export function Editor() {
   const problem = useProblem((s) => s.problem);
   const mode = useProblem((s) => s.mode);
+  const method = useProblem((s) => s.method);
   const fieldErrors = useProblem((s) => s.fieldErrors);
   const result = useProblem((s) => s.result);
   const st = useProblem.getState();
@@ -270,9 +271,17 @@ export function Editor() {
       </section>
 
       <div className="flex flex-wrap items-center gap-4 border-t border-dashed border-frame pt-5">
-        <span className="text-sm text-soft">
-          Método: <b className="text-ink">Gran M</b>
-        </span>
+        <span className="text-sm text-soft">Método</span>
+        <Segmented
+          label="Método"
+          value={method}
+          options={[
+            { value: "big_m", label: "Gran M" },
+            { value: "revised", label: "Simplex revisado" },
+            { value: "both", label: "Ambos (comparar)" },
+          ]}
+          onChange={(v) => st.setMethod(v as Method)}
+        />
         <Segmented
           label="Modo de solución"
           value={mode}

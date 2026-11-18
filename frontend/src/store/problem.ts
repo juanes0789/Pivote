@@ -6,15 +6,18 @@ export const MAX_VARIABLES = 10;
 export const MAX_CONSTRAINTS = 10;
 
 export type Mode = "direct" | "steps";
+export type Method = "big_m" | "revised" | "both";
 type Relation = ConstraintIn["relation"];
 
 type State = {
   problem: ProblemIn;
   mode: Mode;
+  method: Method;
   result: SolveResponse | null;
   /** Copia del problema y el modo que produjeron `result` (para no mezclar resultado viejo con problema nuevo). */
   solvedProblem: ProblemIn | null;
   solvedMode: Mode | null;
+  solvedMethod: Method | null;
   /** Errores por campo; la clave es la ruta unida por puntos, ej. "constraints.1.rhs". */
   fieldErrors: Record<string, string>;
   editorOpen: boolean;
@@ -33,7 +36,8 @@ type Actions = {
   removeConstraint: (i: number) => void;
   loadProblem: (p: ProblemIn) => void;
   setMode: (m: Mode) => void;
-  setResult: (r: SolveResponse, solvedProblem: ProblemIn, solvedMode: Mode) => void;
+  setMethod: (m: Method) => void;
+  setResult: (r: SolveResponse, solvedProblem: ProblemIn, solvedMode: Mode, solvedMethod: Method) => void;
   setFieldErrors: (errors: FieldError[]) => void;
   openEditor: () => void;
   closeEditor: () => void;
@@ -49,9 +53,11 @@ const emptyConstraint = (n: number): ConstraintIn => ({
 export const initialState = (): State => ({
   problem: { sense: "max", objective: ["", ""], constraints: [emptyConstraint(2), emptyConstraint(2)] },
   mode: "steps",
+  method: "big_m",
   result: null,
   solvedProblem: null,
   solvedMode: null,
+  solvedMethod: null,
   fieldErrors: {},
   editorOpen: true,
   numMode: "frac",
@@ -59,11 +65,14 @@ export const initialState = (): State => ({
 
 export const errorKey = (path: (string | number)[]) => path.join(".");
 
-/** El resultado ya no corresponde al problema (o al modo) que se ve en pantalla. */
-export function isStale(s: Pick<State, "result" | "problem" | "mode" | "solvedProblem" | "solvedMode">): boolean {
+/** El resultado ya no corresponde al problema, al método o al modo que se ve en pantalla. */
+export function isStale(
+  s: Pick<State, "result" | "problem" | "mode" | "method" | "solvedProblem" | "solvedMode" | "solvedMethod">,
+): boolean {
   if (!s.result || !s.solvedProblem) return false;
   if (JSON.stringify(s.problem) !== JSON.stringify(s.solvedProblem)) return true;
-  return s.mode === "steps" && s.result.steps === null;
+  if (s.solvedMethod !== null && s.method !== s.solvedMethod) return true;
+  return s.mode === "steps" && s.solvedMode === "direct";
 }
 
 export const useProblem = create<State & Actions>()((set) => {
@@ -137,12 +146,21 @@ export const useProblem = create<State & Actions>()((set) => {
         result: null,
         solvedProblem: null,
         solvedMode: null,
+        solvedMethod: null,
         fieldErrors: {},
         editorOpen: true,
       }),
     setMode: (mode) => set({ mode }),
-    setResult: (result, solvedProblem, solvedMode) =>
-      set({ result, solvedProblem: structuredClone(solvedProblem), solvedMode, fieldErrors: {}, editorOpen: false }),
+    setMethod: (method) => set({ method }),
+    setResult: (result, solvedProblem, solvedMode, solvedMethod) =>
+      set({
+        result,
+        solvedProblem: structuredClone(solvedProblem),
+        solvedMode,
+        solvedMethod,
+        fieldErrors: {},
+        editorOpen: false,
+      }),
     setFieldErrors: (errors) =>
       set({ fieldErrors: Object.fromEntries(errors.map((e) => [errorKey(e.path), e.message])) }),
     openEditor: () => set({ editorOpen: true }),

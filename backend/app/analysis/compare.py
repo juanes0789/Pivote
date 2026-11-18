@@ -56,7 +56,7 @@ def compare_runs(big: SolverRun, rev: RevisedRun, sf: StandardForm) -> Compariso
         summary = (
             f"Ambos métodos recorren las mismas bases ({len(big_iters)} iteraciones). Gran M actualiza todo el "
             f"tablero en cada iteración ({big_entries} números); el revisado solo actualiza B⁻¹ y calcula lo "
-            f"necesario: B⁻¹b, c_B B⁻¹ y los evaluadores ({rev_entries} números)."
+            f"necesario: B⁻¹b, CB·B⁻¹ y los evaluadores ({rev_entries} números)."
         )
     else:
         summary = "Los métodos tomaron caminos distintos; revisa las bases de cada iteración."

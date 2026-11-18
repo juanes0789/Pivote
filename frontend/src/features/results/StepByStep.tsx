@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { SolveResponse, StepOut } from "../../api/client";
 import { subName, subText } from "../../lib/format";
 import { GraphPanel } from "./GraphPanel";
+import { RevisedDetails } from "./RevisedStep";
 import { RowOperations } from "./RowOperations";
 import { Tableau } from "./Tableau";
 
@@ -11,8 +12,7 @@ type Stop =
   | { kind: "final"; label: string; step: StepOut }
   | { kind: "alternative"; label: string; step: StepOut; last: boolean };
 
-function buildStops(result: SolveResponse): Stop[] {
-  const steps = result.steps ?? [];
+function buildStops(result: SolveResponse, steps: StepOut[], withAlternative: boolean): Stop[] {
   const stops: Stop[] = [{ kind: "standard", label: "Forma estándar" }];
   let k = 0;
   for (const step of steps) {
@@ -23,7 +23,7 @@ function buildStops(result: SolveResponse): Stop[] {
       stops.push({ kind: "final", label: result.status === "optimal" ? "Óptimo" : "Tablero final", step });
     }
   }
-  const alt = result.alternative_steps ?? [];
+  const alt = withAlternative ? (result.alternative_steps ?? []) : [];
   alt.forEach((step, i) =>
     stops.push({
       kind: "alternative",
@@ -62,12 +62,17 @@ function Reasons({ step }: { step: StepOut }) {
   );
 }
 
-export function StepByStep({ result }: { result: SolveResponse }) {
-  const stops = useMemo(() => buildStops(result), [result]);
+export function StepByStep({ result, engine = "big_m" }: { result: SolveResponse; engine?: "big_m" | "revised" }) {
+  const revised = engine === "revised" ? (result.revised_steps ?? []) : null;
+  const tableauSteps = useMemo(
+    () => (revised ? revised.map((r) => r.tableau) : (result.steps ?? [])),
+    [result, revised],
+  );
+  const stops = useMemo(() => buildStops(result, tableauSteps, !revised), [result, tableauSteps, revised]);
   const [i, setI] = useState(0);
   const columns = result.standard_form.columns.map((c) => c.name);
   const minimize = result.standard_form.minimize;
-  const first = result.steps?.[0];
+  const first = tableauSteps[0];
 
   useEffect(() => setI(0), [result]);
   useEffect(() => {
@@ -141,6 +146,12 @@ export function StepByStep({ result }: { result: SolveResponse }) {
                 ops={first.prep_operations}
                 columns={columns}
               />
+              {revised && (
+                <p className="text-sm">
+                  En el simplex revisado la base inicial (holguras y artificiales) forma la matriz identidad, así que{" "}
+                  <b>B = I</b> y <b>B⁻¹ = I</b>. En cada iteración se recalcula todo desde la matriz A original.
+                </p>
+              )}
               <Tableau step={first} columns={columns} marks={false} minimize={minimize} />
             </section>
           )}
@@ -148,6 +159,14 @@ export function StepByStep({ result }: { result: SolveResponse }) {
           {(stop.kind === "iteration" || stop.kind === "alternative") && (
             <section className="flex flex-col gap-4">
               <h3 className="text-base font-semibold">{stop.label}</h3>
+              {revised && revised[stop.step.index] && (
+                <RevisedDetails
+                  step={revised[stop.step.index]}
+                  columns={columns}
+                  nextBInv={revised[stop.step.index + 1]?.B_inv}
+                />
+              )}
+              {revised && <h4 className="text-sm font-semibold text-soft">Tablero simplex revisado</h4>}
               <Tableau step={stop.step} columns={columns} marks={stop.step.entering !== null} minimize={minimize} />
               <Reasons step={stop.step} />
               <RowOperations
@@ -162,6 +181,9 @@ export function StepByStep({ result }: { result: SolveResponse }) {
           {stop.kind === "final" && (
             <section className="flex flex-col gap-4">
               <h3 className="text-base font-semibold">{stop.label}</h3>
+              {revised && revised[stop.step.index] && (
+                <RevisedDetails step={revised[stop.step.index]} columns={columns} />
+              )}
               <Tableau step={stop.step} columns={columns} marks={false} minimize={minimize} />
               <p className="max-w-[68ch] leading-relaxed">
                 {result.status === "optimal"
