@@ -59,6 +59,7 @@ class ColumnOut(BaseModel):
 class StandardFormOut(BaseModel):
     columns: list[ColumnOut]
     notes: list[str]
+    minimize: bool
 
 
 class VarValueOut(BaseModel):
@@ -162,6 +163,7 @@ def solve_response(
         standard_form=StandardFormOut(
             columns=[ColumnOut(name=c.name, kind=c.kind, constraint=c.constraint) for c in sf.columns],
             notes=sf.notes,
+            minimize=sf.minimize,
         ),
         steps=[step_out(sf, s) for s in steps] if with_steps else None,
         alternative_steps=[step_out(sf, s) for s in result.alternative_steps]

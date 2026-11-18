@@ -6,11 +6,20 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 
+MAX_NUMBER_LENGTH = 30
+
+
 def parse_number(text: str) -> Fraction:
     """Convierte la entrada del usuario ("3", "-4", "0.5", "2/5") en una fracción exacta."""
     cleaned = text.strip()
     if not cleaned:
         raise ValueError("El campo está vacío. Escribe un número.")
+    if len(cleaned) > MAX_NUMBER_LENGTH:
+        raise ValueError(f"El número es demasiado largo (máximo {MAX_NUMBER_LENGTH} caracteres).")
+    if "e" in cleaned.lower():
+        raise ValueError(
+            f"«{cleaned}» no es un número válido. Use enteros, punto decimal o fracción (ej. 3, 0.5 o 1/2)."
+        )
     if "," in cleaned:
         raise ValueError(
             f"«{cleaned}» no es un número válido. Use punto decimal o fracción (ej. 0.5 o 1/2)."

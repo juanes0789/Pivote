@@ -122,11 +122,14 @@ def pivot(t: Tableau, r: int, c: int) -> list[str]:
     return ops
 
 
-def choose_entering(t: Tableau) -> int | None:
+def choose_entering(t: Tableau, bland: bool = False) -> int | None:
+    """Dantzig (evaluador más negativo); con bland=True, el primer índice con evaluador negativo."""
     best: int | None = None
     for j, z in enumerate(t.z_row):
         if j in t.basis or not z.is_negative():
             continue
+        if bland:
+            return j
         if best is None or z < t.z_row[best]:
             best = j
     return best
@@ -147,9 +150,15 @@ def solve_big_m(sf: StandardForm, max_iter: int = MAX_ITERATIONS) -> SolverRun:
     names = [col.name for col in sf.columns]
     t, prep = initial_tableau(sf)
     steps: list[TableauStep] = []
+    seen_bases: set[tuple[int, ...]] = set()
+    bland = False  # se activa si una base se repite: la regla de Bland garantiza que no hay ciclos
 
     for iteration in range(max_iter + 1):
-        entering = choose_entering(t)
+        key = tuple(sorted(t.basis))
+        if key in seen_bases:
+            bland = True
+        seen_bases.add(key)
+        entering = choose_entering(t, bland)
         if entering is None:
             final = t.snapshot(len(steps), "final")
             final.degenerate = any(v == 0 for v in t.rhs)
@@ -164,11 +173,15 @@ def solve_big_m(sf: StandardForm, max_iter: int = MAX_ITERATIONS) -> SolverRun:
         if not steps:
             step.prep_operations = prep
         step.entering = entering
-        step.entering_reason = texts.entering_reason(names[entering], t.z_row[entering])
+        step.entering_reason = (
+            texts.bland_reason(names[entering], t.z_row[entering])
+            if bland
+            else texts.entering_reason(names[entering], t.z_row[entering])
+        )
         step.ratios = ratio_test(t, entering)
         eligible = [r for r in step.ratios if r.eligible]
         if not eligible:
-            step.leaving_reason = texts.unbounded_reason(names[entering])
+            step.leaving_reason = texts.unbounded_reason(names[entering], sf.minimize)
             steps.append(step)
             return SolverRun(status="unbounded", steps=steps, unbounded_column=entering)
 

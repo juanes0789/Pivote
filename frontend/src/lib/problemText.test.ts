@@ -19,5 +19,6 @@ describe("problemText", () => {
     expect(validateNumber("0,5")).toMatch(/punto decimal/);
     expect(validateNumber("abc")).toMatch(/no es un número/);
     expect(validateNumber("1/0")).toMatch(/cero/);
+    expect(validateNumber("9".repeat(31))).toMatch(/demasiado largo/);
   });
 });

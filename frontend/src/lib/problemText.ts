@@ -17,6 +17,7 @@ const NUMBER_RE = /^[+-]?(\d+(\.\d*)?|\.\d+)(\/[+-]?\d+)?$/;
 export function validateNumber(text: string): string | null {
   const t = text.trim();
   if (!t) return "El campo está vacío. Escribe un número.";
+  if (t.length > 30) return "El número es demasiado largo (máximo 30 caracteres).";
   if (t.includes(",")) return `«${t}» no es un número válido. Use punto decimal o fracción (ej. 0.5 o 1/2).`;
   if (!NUMBER_RE.test(t)) return `«${t}» no es un número válido. Use enteros, punto decimal o fracción (ej. 3, 0.5 o 1/2).`;
   const den = t.split("/")[1];

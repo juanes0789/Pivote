@@ -10,7 +10,19 @@ const W = "2.5px";
  * Tablero simplex en el formato del curso (Ec # | VB | Z | variables | Lado derecho),
  * con la columna que entra y la fila que sale encerradas con "marcador".
  */
-export function Tableau({ step, columns, marks = true }: { step: StepOut; columns: string[]; marks?: boolean }) {
+export function Tableau({
+  step,
+  columns,
+  marks = true,
+  minimize = false,
+}: {
+  step: StepOut;
+  columns: string[];
+  marks?: boolean;
+  /** En Min se maximiza −Z: el renglón 0 es el de −Z. */
+  minimize?: boolean;
+}) {
+  const zLabel = minimize ? "−Z" : "Z";
   const mode = useProblem((s) => s.numMode);
   const enter = marks ? step.entering : null;
   const leave = marks ? step.leaving_row : null;
@@ -60,7 +72,7 @@ export function Tableau({ step, columns, marks = true }: { step: StepOut; column
           <tr className="text-sm text-soft">
             <th className={`${cell} border-b-2 border-ink text-left font-semibold`}>Ec #</th>
             <th className={`${cell} border-b-2 border-ink text-left font-semibold`}>VB</th>
-            <th className={`${cell} border-b-2 border-ink font-semibold`}>Z</th>
+            <th className={`${cell} border-b-2 border-ink font-semibold`}>{zLabel}</th>
             {columns.map((c, j) => (
               <th
                 key={c}
@@ -78,7 +90,7 @@ export function Tableau({ step, columns, marks = true }: { step: StepOut; column
         <tbody>
           <tr className="font-semibold">
             <td className={`${cell} border-b border-line text-left`}>(0)</td>
-            <td className={`${cell} border-b border-line text-left`}>Z</td>
+            <td className={`${cell} border-b border-line text-left`}>{zLabel}</td>
             <td className={`${cell} border-b border-line`}>1</td>
             {step.z_row.map((z, j) => (
               <td key={j} className={`${cell} border-b border-line whitespace-nowrap`} style={j === enter ? colStyle(-2) : undefined}>

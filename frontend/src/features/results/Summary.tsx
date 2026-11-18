@@ -5,7 +5,7 @@ import { useProblem } from "../../store/problem";
 
 export function Summary({ result }: { result: SolveResponse }) {
   const mode = useProblem((s) => s.numMode);
-  const problem = useProblem((s) => s.problem);
+  const problem = useProblem((s) => s.solvedProblem);
   const { solution } = result;
   const alt = solution.alternative;
 
@@ -58,7 +58,7 @@ export function Summary({ result }: { result: SolveResponse }) {
               <tr key={c.index}>
                 <td className="border-b border-line px-2 py-1.5">
                   <span className="mr-2 text-soft">{c.index + 1}.</span>
-                  {problem.constraints[c.index] ? constraintLine(problem.constraints[c.index]) : ""}
+                  {problem?.constraints[c.index] ? constraintLine(problem.constraints[c.index]) : ""}
                 </td>
                 <td className="border-b border-line px-2 py-1.5">
                   {c.variable ? `${c.kind === "holgura" ? "Holgura" : "Exceso"} ${subName(c.variable)}` : "— (igualdad)"}

@@ -1,5 +1,5 @@
 import * as Tabs from "@radix-ui/react-tabs";
-import { useProblem } from "../../store/problem";
+import { isStale, useProblem } from "../../store/problem";
 import { Segmented } from "../../ui/Segmented";
 import { useSolve } from "../editor/useSolve";
 import { SpecialCaseBanner } from "./SpecialCaseBanner";
@@ -11,7 +11,7 @@ const tabClass =
 
 export function Results() {
   const result = useProblem((s) => s.result);
-  const stale = useProblem((s) => s.stale);
+  const stale = useProblem(isStale);
   const numMode = useProblem((s) => s.numMode);
   const setNumMode = useProblem((s) => s.setNumMode);
   const { run, pending } = useSolve();

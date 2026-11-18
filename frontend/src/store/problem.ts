@@ -12,8 +12,9 @@ type State = {
   problem: ProblemIn;
   mode: Mode;
   result: SolveResponse | null;
-  /** El problema cambió después de resolver: el resultado ya no le corresponde. */
-  stale: boolean;
+  /** Copia del problema y el modo que produjeron `result` (para no mezclar resultado viejo con problema nuevo). */
+  solvedProblem: ProblemIn | null;
+  solvedMode: Mode | null;
   /** Errores por campo; la clave es la ruta unida por puntos, ej. "constraints.1.rhs". */
   fieldErrors: Record<string, string>;
   editorOpen: boolean;
@@ -32,7 +33,7 @@ type Actions = {
   removeConstraint: (i: number) => void;
   loadProblem: (p: ProblemIn) => void;
   setMode: (m: Mode) => void;
-  setResult: (r: SolveResponse) => void;
+  setResult: (r: SolveResponse, solvedProblem: ProblemIn, solvedMode: Mode) => void;
   setFieldErrors: (errors: FieldError[]) => void;
   openEditor: () => void;
   closeEditor: () => void;
@@ -49,7 +50,8 @@ export const initialState = (): State => ({
   problem: { sense: "max", objective: ["", ""], constraints: [emptyConstraint(2), emptyConstraint(2)] },
   mode: "steps",
   result: null,
-  stale: false,
+  solvedProblem: null,
+  solvedMode: null,
   fieldErrors: {},
   editorOpen: true,
   numMode: "frac",
@@ -57,8 +59,15 @@ export const initialState = (): State => ({
 
 export const errorKey = (path: (string | number)[]) => path.join(".");
 
+/** El resultado ya no corresponde al problema (o al modo) que se ve en pantalla. */
+export function isStale(s: Pick<State, "result" | "problem" | "mode" | "solvedProblem" | "solvedMode">): boolean {
+  if (!s.result || !s.solvedProblem) return false;
+  if (JSON.stringify(s.problem) !== JSON.stringify(s.solvedProblem)) return true;
+  return s.mode === "steps" && s.result.steps === null;
+}
+
 export const useProblem = create<State & Actions>()((set) => {
-  /** Toda edición del problema pasa por aquí: marca el resultado como desactualizado y limpia errores. */
+  /** Toda edición del problema pasa por aquí y limpia los errores de los campos tocados. */
   const edit = (change: (p: ProblemIn) => ProblemIn, clearKeys: string[] | "all" = "all") =>
     set((s) => {
       let fieldErrors = s.fieldErrors;
@@ -67,7 +76,7 @@ export const useProblem = create<State & Actions>()((set) => {
         fieldErrors = { ...s.fieldErrors };
         clearKeys.forEach((k) => delete fieldErrors[k]);
       }
-      return { problem: change(s.problem), stale: s.result !== null, fieldErrors };
+      return { problem: change(s.problem), fieldErrors };
     });
 
   const mapConstraint = (p: ProblemIn, i: number, f: (c: ConstraintIn) => ConstraintIn): ProblemIn => ({
@@ -123,9 +132,10 @@ export const useProblem = create<State & Actions>()((set) => {
     removeConstraint: (i) =>
       edit((p) => (p.constraints.length <= 1 ? p : { ...p, constraints: p.constraints.filter((_, k) => k !== i) })),
     loadProblem: (problem) =>
-      set({ problem: structuredClone(problem), result: null, stale: false, fieldErrors: {}, editorOpen: true }),
-    setMode: (mode) => set((s) => ({ mode, stale: s.result !== null && s.result.steps === null && mode === "steps" ? true : s.stale })),
-    setResult: (result) => set({ result, stale: false, fieldErrors: {}, editorOpen: false }),
+      set({ problem: structuredClone(problem), result: null, solvedProblem: null, solvedMode: null, fieldErrors: {}, editorOpen: true }),
+    setMode: (mode) => set({ mode }),
+    setResult: (result, solvedProblem, solvedMode) =>
+      set({ result, solvedProblem: structuredClone(solvedProblem), solvedMode, fieldErrors: {}, editorOpen: false }),
     setFieldErrors: (errors) =>
       set({ fieldErrors: Object.fromEntries(errors.map((e) => [errorKey(e.path), e.message])) }),
     openEditor: () => set({ editorOpen: true }),

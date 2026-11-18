@@ -3,8 +3,8 @@ import { useProblem } from "../../store/problem";
 
 /** El editor plegado: el problema en una línea, para dar todo el ancho a los resultados. */
 export function EditorStrip() {
-  const problem = useProblem((s) => s.problem);
-  const mode = useProblem((s) => s.mode);
+  const problem = useProblem((s) => s.solvedProblem ?? s.problem);
+  const mode = useProblem((s) => s.solvedMode ?? s.mode);
   const openEditor = useProblem((s) => s.openEditor);
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-[#F7F8FA] px-5 py-3 text-sm sm:px-7">

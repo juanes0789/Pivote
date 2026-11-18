@@ -77,3 +77,11 @@ def test_examples():
     body = client.get("/api/v1/examples").json()
     assert [e["id"] for e in body] == [1, 2, 3, 4, 5, 6, 7]
     assert body[1]["problem"]["sense"] == "min"
+
+
+def test_standard_form_reports_minimize():
+    body = client.post("/api/v1/solve", json={"problem": P1, "mode": "direct"}).json()
+    assert body["standard_form"]["minimize"] is False
+    p = {**P1, "sense": "min"}
+    body = client.post("/api/v1/solve", json={"problem": p, "mode": "direct"}).json()
+    assert body["standard_form"]["minimize"] is True

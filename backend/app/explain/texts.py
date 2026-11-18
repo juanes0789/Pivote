@@ -82,10 +82,18 @@ def leaving_reason(name: str, rhs: Fraction, coef: Fraction, ratio: Fraction, ti
     return text
 
 
-def unbounded_reason(name: str) -> str:
+def unbounded_reason(name: str, minimize: bool = False) -> str:
+    effect = "Z puede disminuir sin límite" if minimize else "Z puede crecer sin límite"
     return (
         f"Ninguna fila tiene coeficiente positivo en la columna de {name}: "
-        f"{name} puede crecer sin límite y Z también."
+        f"{name} puede crecer sin límite y con ella {effect}."
+    )
+
+
+def bland_reason(name: str, value: MValue) -> str:
+    return (
+        f"Entra {name} (evaluador {fmt_mvalue(value)}) por la regla de Bland: se repitió una base, "
+        "así que desde aquí entra la variable de menor índice con evaluador negativo para evitar un ciclo."
     )
 
 

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { ApiValidationError, solve, type FieldError, type ProblemIn } from "../../api/client";
 import { validateNumber } from "../../lib/problemText";
-import { useProblem } from "../../store/problem";
+import { useProblem, type Mode } from "../../store/problem";
 
 function localErrors(p: ProblemIn): FieldError[] {
   const errors: FieldError[] = [];
@@ -24,11 +24,13 @@ function localErrors(p: ProblemIn): FieldError[] {
 export function useSolve() {
   const { setFieldErrors, setResult } = useProblem.getState();
   const mutation = useMutation({
-    mutationFn: () => {
-      const { problem, mode } = useProblem.getState();
-      return solve({ problem, mode, method: "big_m" });
-    },
-    onSuccess: (result) => setResult(result),
+    // Se resuelve una copia fija del problema: si el usuario edita mientras llega la respuesta,
+    // el resultado queda asociado a la versión que se envió y se marca como desactualizado.
+    mutationFn: async (vars: { problem: ProblemIn; mode: Mode }) => ({
+      result: await solve({ problem: vars.problem, mode: vars.mode, method: "big_m" }),
+      vars,
+    }),
+    onSuccess: ({ result, vars }) => setResult(result, vars.problem, vars.mode),
     onError: (err) => {
       if (err instanceof ApiValidationError) setFieldErrors(err.errors);
     },
@@ -40,7 +42,8 @@ export function useSolve() {
       setFieldErrors(errors);
       return;
     }
-    mutation.mutate();
+    const { problem, mode } = useProblem.getState();
+    mutation.mutate({ problem: structuredClone(problem), mode });
   };
 
   const networkError = mutation.error && !(mutation.error instanceof ApiValidationError) ? mutation.error.message : null;

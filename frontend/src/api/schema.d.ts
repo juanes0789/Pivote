@@ -202,6 +202,8 @@ export interface components {
             columns: components["schemas"]["ColumnOut"][];
             /** Notes */
             notes: string[];
+            /** Minimize */
+            minimize: boolean;
         };
         /** StepOut */
         StepOut: {

@@ -95,46 +95,68 @@ def is_feasible(sf: StandardForm) -> bool:
     return run.status == "optimal" and not positive_artificials(sf, run.steps[-1])
 
 
-def find_alternative(sf: StandardForm, final: TableauStep):
-    """Busca otra solución básica óptima pivoteando una no básica con evaluador 0.
+MAX_ALTERNATIVE_NODES = 60
 
-    Devuelve (pasos, paso_final_alterno) o ("ray", columna) o None.
+
+def _copy(t: Tableau) -> Tableau:
+    return Tableau(
+        basis=list(t.basis),
+        rows=[list(r) for r in t.rows],
+        rhs=list(t.rhs),
+        z_row=list(t.z_row),
+        z_value=t.z_value,
+    )
+
+
+def find_alternative(sf: StandardForm, final: TableauStep):
+    """Busca otra solución básica óptima con pivotes sobre no básicas de evaluador 0.
+
+    Recorre en anchura las bases óptimas (los pivotes degenerados llevan al mismo punto,
+    así que puede hacer falta más de uno). Devuelve (pasos, paso_final_alterno),
+    ("ray", columna) o None.
     """
-    current = column_values(sf, final)
+    k = decision_count(sf)
+    current = column_values(sf, final)[:k]
+    start = Tableau(list(final.basis), [list(r) for r in final.rows], list(final.rhs), list(final.z_row), final.z_value)
+    queue: list[tuple[Tableau, list[TableauStep]]] = [(start, [])]
+    visited = {tuple(sorted(start.basis))}
     ray_column = None
-    for j, col in enumerate(sf.columns):
-        if j in final.basis or col.kind == "artificial" or not final.z_row[j].is_zero():
-            continue
-        t = Tableau(
-            basis=list(final.basis),
-            rows=[list(r) for r in final.rows],
-            rhs=list(final.rhs),
-            z_row=list(final.z_row),
-            z_value=final.z_value,
-        )
-        ratios = ratio_test(t, j)
-        eligible = [r for r in ratios if r.eligible]
-        if not eligible:
-            ray_column = ray_column if ray_column is not None else j
-            continue
-        best = min(r.value for r in eligible)
-        leaving = min((r for r in eligible if r.value == best), key=lambda r: t.basis[r.row])
-        step = t.snapshot(0, "iteration")
-        step.entering = j
-        step.entering_reason = (
-            f"Entra {col.name}: su evaluador es 0, así que puede entrar a la base sin cambiar Z."
-        )
-        step.ratios = ratios
-        step.leaving_row = leaving.row
-        step.pivot = t.rows[leaving.row][j]
-        step.leaving_reason = (
-            f"Sale {sf.columns[t.basis[leaving.row]].name}: tiene la menor razón, "
-            f"{fmt_num(t.rhs[leaving.row])} ÷ {fmt_num(step.pivot)} = {fmt_num(best)}."
-        )
-        step.operations = pivot(t, leaving.row, j)
-        alt_final = t.snapshot(1, "final")
-        if column_values(sf, alt_final)[: decision_count(sf)] != current[: decision_count(sf)]:
-            return [step, alt_final], alt_final
+    while queue and len(visited) <= MAX_ALTERNATIVE_NODES:
+        t, path = queue.pop(0)
+        for j, col in enumerate(sf.columns):
+            if j in t.basis or col.kind == "artificial" or not t.z_row[j].is_zero():
+                continue
+            ratios = ratio_test(t, j)
+            eligible = [r for r in ratios if r.eligible]
+            if not eligible:
+                ray_column = ray_column if ray_column is not None else j
+                continue
+            best = min(r.value for r in eligible)
+            for leaving in sorted((r for r in eligible if r.value == best), key=lambda r: t.basis[r.row]):
+                nt = _copy(t)
+                step = nt.snapshot(len(path), "iteration")
+                step.entering = j
+                step.entering_reason = (
+                    f"Entra {col.name}: su evaluador es 0, así que puede entrar a la base sin cambiar Z."
+                )
+                step.ratios = ratios
+                step.leaving_row = leaving.row
+                step.pivot = nt.rows[leaving.row][j]
+                step.leaving_reason = (
+                    f"Sale {sf.columns[nt.basis[leaving.row]].name}: tiene la menor razón, "
+                    f"{fmt_num(nt.rhs[leaving.row])} ÷ {fmt_num(step.pivot)} = {fmt_num(best)}."
+                )
+                step.degenerate = best == 0
+                step.operations = pivot(nt, leaving.row, j)
+                key = tuple(sorted(nt.basis))
+                if key in visited:
+                    continue
+                visited.add(key)
+                new_path = path + [step]
+                alt_final = nt.snapshot(len(new_path), "final")
+                if column_values(sf, alt_final)[:k] != current:
+                    return new_path + [alt_final], alt_final
+                queue.append((nt, new_path))
     if ray_column is not None:
         return "ray", ray_column
     return None
@@ -169,7 +191,9 @@ def build_result(p: Problem, sf: StandardForm, run: SolverRun) -> Result:
             status="unbounded",
             multiple=False,
             degenerate=False,
-            message="La solución no está acotada: " + unbounded_reason(name)[0].lower() + unbounded_reason(name)[1:],
+            message="La solución no está acotada: "
+            + unbounded_reason(name, sf.minimize)[0].lower()
+            + unbounded_reason(name, sf.minimize)[1:],
             variables=decision_values(p, sf, last),
             z=None,
             constraints=[],

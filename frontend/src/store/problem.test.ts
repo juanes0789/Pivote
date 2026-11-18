@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SolveResponse } from "../api/client";
-import { MAX_CONSTRAINTS, MAX_VARIABLES, initialState, useProblem } from "./problem";
+import { MAX_CONSTRAINTS, MAX_VARIABLES, initialState, isStale, useProblem } from "./problem";
 
 const s = () => useProblem.getState();
 const fakeResult = { status: "optimal" } as SolveResponse;
@@ -34,11 +34,37 @@ describe("useProblem", () => {
     expect(s().problem.constraints).toHaveLength(1);
   });
 
-  it("editar después de resolver marca el resultado como desactualizado", () => {
-    s().setResult(fakeResult);
-    expect(s().stale).toBe(false);
+  it("editar después de resolver marca el resultado como desactualizado, y deshacer la edición lo limpia", () => {
+    s().setResult(fakeResult, s().problem, "steps");
+    expect(isStale(s())).toBe(false);
     s().setRhs(0, "4");
-    expect(s().stale).toBe(true);
+    expect(isStale(s())).toBe(true);
+    s().setRhs(0, "");
+    expect(isStale(s())).toBe(false);
+  });
+
+  it("un resultado que llega después de editar queda desactualizado (solicitud en vuelo)", () => {
+    const snapshot = structuredClone(s().problem);
+    s().setRhs(0, "7"); // el usuario edita mientras el backend responde
+    s().setResult(fakeResult, snapshot, "steps");
+    expect(isStale(s())).toBe(true);
+  });
+
+  it("el resultado guarda el problema que se resolvió", () => {
+    const snapshot = structuredClone(s().problem);
+    s().setResult(fakeResult, snapshot, "steps");
+    s().setRhs(0, "99");
+    expect(s().solvedProblem?.constraints[0].rhs).toBe("");
+  });
+
+  it("cambiar de modo y volver no deja el aviso atascado", () => {
+    const direct = { status: "optimal", steps: null } as unknown as SolveResponse;
+    s().setMode("direct");
+    s().setResult(direct, s().problem, "direct");
+    s().setMode("steps");
+    expect(isStale(s())).toBe(true);
+    s().setMode("direct");
+    expect(isStale(s())).toBe(false);
   });
 
   it("editar un campo limpia su error", () => {
@@ -49,12 +75,12 @@ describe("useProblem", () => {
   });
 
   it("loadProblem limpia resultado, desactualización y errores", () => {
-    s().setResult(fakeResult);
+    s().setResult(fakeResult, s().problem, "steps");
     s().setRhs(0, "1");
     s().setFieldErrors([{ path: ["objective", 0], message: "x" }]);
     s().loadProblem({ sense: "min", objective: ["1"], constraints: [{ coefficients: ["1"], relation: ">=", rhs: "3" }] });
     expect(s().result).toBeNull();
-    expect(s().stale).toBe(false);
+    expect(isStale(s())).toBe(false);
     expect(s().fieldErrors).toEqual({});
     expect(s().editorOpen).toBe(true);
   });

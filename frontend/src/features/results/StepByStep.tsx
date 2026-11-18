@@ -73,6 +73,7 @@ export function StepByStep({ result }: { result: SolveResponse }) {
   const stops = useMemo(() => buildStops(result), [result]);
   const [i, setI] = useState(0);
   const columns = result.standard_form.columns.map((c) => c.name);
+  const minimize = result.standard_form.minimize;
   const first = result.steps?.[0];
 
   useEffect(() => setI(0), [result]);
@@ -142,14 +143,14 @@ export function StepByStep({ result }: { result: SolveResponse }) {
             title="El renglón 0 se escribe en términos de las no básicas (se anulan las M de las artificiales):"
             ops={first.prep_operations}
           />
-          <Tableau step={first} columns={columns} marks={false} />
+          <Tableau step={first} columns={columns} marks={false} minimize={minimize} />
         </section>
       )}
 
       {(stop.kind === "iteration" || stop.kind === "alternative") && (
         <section className="flex flex-col gap-4">
           <h3 className="text-base font-semibold">{stop.label}</h3>
-          <Tableau step={stop.step} columns={columns} marks={stop.step.entering !== null} />
+          <Tableau step={stop.step} columns={columns} marks={stop.step.entering !== null} minimize={minimize} />
           <Reasons step={stop.step} />
           <Ops title="Operaciones de fila para obtener el siguiente tablero:" ops={stop.step.operations} />
           {stop.kind === "alternative" && stop.last && <p className="text-blue">{subText(result.message)}</p>}
@@ -159,11 +160,17 @@ export function StepByStep({ result }: { result: SolveResponse }) {
       {stop.kind === "final" && (
         <section className="flex flex-col gap-4">
           <h3 className="text-base font-semibold">{stop.label}</h3>
-          <Tableau step={stop.step} columns={columns} marks={false} />
+          <Tableau step={stop.step} columns={columns} marks={false} minimize={minimize} />
           <p className="max-w-[68ch] leading-relaxed">
             {result.status === "optimal"
               ? "Todos los evaluadores del renglón 0 son ≥ 0: ninguna variable mejora Z al entrar, así que la solución es óptima."
               : subText(result.message)}
+            {result.status === "optimal" && minimize && result.solution.z !== null && (
+              <>
+                {" "}
+                Como se maximizó −Z, el lado derecho del renglón 0 es −Z; por lo tanto Z = {result.solution.z.replace("-", "−")}.
+              </>
+            )}
           </p>
         </section>
       )}
