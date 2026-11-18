@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from app.analysis.result import build_result
+from app.analysis.sensitivity import sensitivity
 from app.api.schemas import ErrorResponse, ExampleOut, SolveRequest, SolveResponse, solve_response
 from app.domain.problem import ProblemValidationError, parse_problem
 from app.graphical.geometry import graph_2d
@@ -38,7 +39,8 @@ def solve(req: SolveRequest):
     run = solve_big_m(sf)
     result = build_result(problem, sf, run)
     graph = graph_2d(problem, sf, run.steps, result)
-    return solve_response(sf, run.steps, result, req.mode, graph, problem.n)
+    sens = sensitivity(problem, sf, run.steps[-1], result)
+    return solve_response(sf, run.steps, result, req.mode, graph, problem.n, sens)
 
 
 @router.get("/examples", response_model=list[ExampleOut])

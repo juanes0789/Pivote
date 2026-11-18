@@ -55,3 +55,10 @@ export function subName(name: string): string {
 export function subText(text: string): string {
   return text.replace(/(?<![A-Za-z])([XSR])([1-9]\d*)\b/g, (_, letter: string, d: string) => subName(letter + d));
 }
+
+/** Intervalo con extremos exactos o infinitos: [6, 18], [2, ∞), (−∞, 7]. */
+export function fmtRange(r: { low: string | null; high: string | null }, mode: NumMode): string {
+  const lo = r.low === null ? "(−∞" : `[${fmtFrac(r.low, mode)}`;
+  const hi = r.high === null ? "∞)" : `${fmtFrac(r.high, mode)}]`;
+  return `${lo}, ${hi}`;
+}

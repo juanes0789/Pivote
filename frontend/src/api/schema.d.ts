@@ -4,432 +4,479 @@
  */
 
 export interface paths {
-  "/api/v1/health": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Health */
-    get: operations["health_api_v1_health_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/solve": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solve */
+        post: operations["solve_api_v1_solve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Solve */
-    post: operations["solve_api_v1_solve_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/examples": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Examples */
+        get: operations["examples_api_v1_examples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Examples */
-    get: operations["examples_api_v1_examples_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** ColumnOut */
-    ColumnOut: {
-      /** Name */
-      name: string;
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind: "decision" | "slack" | "surplus" | "artificial";
-      /** Constraint */
-      constraint: number | null;
+    schemas: {
+        /** ColumnOut */
+        ColumnOut: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "decision" | "slack" | "surplus" | "artificial";
+            /** Constraint */
+            constraint: number | null;
+        };
+        /** ConstraintIn */
+        ConstraintIn: {
+            /** Coefficients */
+            coefficients: string[];
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "<=" | ">=" | "=";
+            /** Rhs */
+            rhs: string;
+        };
+        /** ConstraintSensOut */
+        ConstraintSensOut: {
+            /** Index */
+            index: number;
+            /** Shadow Price */
+            shadow_price: string;
+            /** Rhs */
+            rhs: string;
+            rhs_range: components["schemas"]["RangeOut"];
+            /** Active */
+            active: boolean;
+            /** Interpretation */
+            interpretation: string;
+        };
+        /** ConstraintStatusOut */
+        ConstraintStatusOut: {
+            /** Index */
+            index: number;
+            /** Variable */
+            variable: string | null;
+            /** Kind */
+            kind: ("holgura" | "exceso") | null;
+            /** Value */
+            value: string;
+            /** Active */
+            active: boolean;
+        };
+        /** ErrorResponse */
+        ErrorResponse: {
+            /** Errors */
+            errors: components["schemas"]["FieldErrorOut"][];
+        };
+        /** ExampleOut */
+        ExampleOut: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Caso */
+            caso: string;
+            problem: components["schemas"]["ProblemIn"];
+        };
+        /** FieldErrorOut */
+        FieldErrorOut: {
+            /** Path */
+            path: (string | number)[];
+            /** Message */
+            message: string;
+        };
+        /** GraphOut */
+        GraphOut: {
+            /** Xmax */
+            xmax: string;
+            /** Ymax */
+            ymax: string;
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+            /**
+             * Region
+             * @enum {string}
+             */
+            region: "bounded" | "unbounded" | "empty";
+            /** Polygon */
+            polygon: string[][];
+            /** Vertices */
+            vertices: components["schemas"]["VertexOut"][];
+            /** Z Line */
+            z_line: string[][] | null;
+            /** Optimal Segment */
+            optimal_segment: string[][] | null;
+            /** Path */
+            path: components["schemas"]["PathPointOut"][];
+            /** C */
+            c: string[];
+            /**
+             * Sense
+             * @enum {string}
+             */
+            sense: "max" | "min";
+        };
+        /** LineOut */
+        LineOut: {
+            /** Index */
+            index: number;
+            /** Label */
+            label: string;
+            /** A1 */
+            a1: string;
+            /** A2 */
+            a2: string;
+            /** B */
+            b: string;
+            /** Relation */
+            relation: string;
+            /** P1 */
+            p1: string[] | null;
+            /** P2 */
+            p2: string[] | null;
+            /** Redundant */
+            redundant: boolean;
+        };
+        /** MValueOut */
+        MValueOut: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+        };
+        /** PathPointOut */
+        PathPointOut: {
+            /** Step */
+            step: number;
+            /** X */
+            x: string;
+            /** Y */
+            y: string;
+            /** Feasible */
+            feasible: boolean;
+        };
+        /** ProblemIn */
+        ProblemIn: {
+            /**
+             * Sense
+             * @enum {string}
+             */
+            sense: "max" | "min";
+            /** Objective */
+            objective: string[];
+            /** Constraints */
+            constraints: components["schemas"]["ConstraintIn"][];
+        };
+        /** RangeOut */
+        RangeOut: {
+            /** Low */
+            low: string | null;
+            /** High */
+            high: string | null;
+        };
+        /** RatioOut */
+        RatioOut: {
+            /** Row */
+            row: number;
+            /** Value */
+            value: string | null;
+            /** Eligible */
+            eligible: boolean;
+            /** Note */
+            note: string;
+        };
+        /** RowOpOut */
+        RowOpOut: {
+            /** Label */
+            label: string;
+            /** Target */
+            target: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "scale" | "eliminate";
+            /** Operand Label */
+            operand_label: string;
+            /** Before */
+            before: components["schemas"]["MValueOut"][];
+            /** Operand */
+            operand: components["schemas"]["MValueOut"][] | null;
+            /** After */
+            after: components["schemas"]["MValueOut"][];
+        };
+        /** SensitivityOut */
+        SensitivityOut: {
+            /** Constraints */
+            constraints: components["schemas"]["ConstraintSensOut"][];
+            /** Variables */
+            variables: components["schemas"]["VariableSensOut"][];
+            /** Notes */
+            notes: string[];
+        };
+        /** SolutionOut */
+        SolutionOut: {
+            /** Variables */
+            variables: components["schemas"]["VarValueOut"][];
+            /** Z */
+            z: string | null;
+            /** Constraints */
+            constraints: components["schemas"]["ConstraintStatusOut"][];
+            /** Alternative */
+            alternative: components["schemas"]["VarValueOut"][] | null;
+        };
+        /** SolveRequest */
+        SolveRequest: {
+            problem: components["schemas"]["ProblemIn"];
+            /**
+             * Method
+             * @default big_m
+             * @constant
+             */
+            method: "big_m";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "direct" | "steps";
+        };
+        /** SolveResponse */
+        SolveResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "optimal" | "infeasible" | "unbounded" | "iteration_limit";
+            /** Multiple */
+            multiple: boolean;
+            /** Degenerate */
+            degenerate: boolean;
+            /** Message */
+            message: string;
+            standard_form: components["schemas"]["StandardFormOut"];
+            /** Steps */
+            steps: components["schemas"]["StepOut"][] | null;
+            /** Alternative Steps */
+            alternative_steps: components["schemas"]["StepOut"][] | null;
+            solution: components["schemas"]["SolutionOut"];
+            /** Iterations */
+            iterations: number;
+            graph: components["schemas"]["GraphOut"] | null;
+            /** Graph Notice */
+            graph_notice: string | null;
+            sensitivity: components["schemas"]["SensitivityOut"] | null;
+        };
+        /** StandardFormOut */
+        StandardFormOut: {
+            /** Columns */
+            columns: components["schemas"]["ColumnOut"][];
+            /** Notes */
+            notes: string[];
+            /** Minimize */
+            minimize: boolean;
+        };
+        /** StepOut */
+        StepOut: {
+            /** Index */
+            index: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "initial" | "iteration" | "final";
+            /** Basis */
+            basis: string[];
+            /** Rows */
+            rows: string[][];
+            /** Rhs */
+            rhs: string[];
+            /** Z Row */
+            z_row: components["schemas"]["MValueOut"][];
+            z_value: components["schemas"]["MValueOut"];
+            /** Entering */
+            entering: number | null;
+            /** Entering Reason */
+            entering_reason: string | null;
+            /** Ratios */
+            ratios: components["schemas"]["RatioOut"][] | null;
+            /** Leaving Row */
+            leaving_row: number | null;
+            /** Leaving Reason */
+            leaving_reason: string | null;
+            /** Pivot */
+            pivot: string | null;
+            /** Operations */
+            operations: components["schemas"]["RowOpOut"][];
+            /** Prep Operations */
+            prep_operations: components["schemas"]["RowOpOut"][];
+            /** Degenerate */
+            degenerate: boolean;
+        };
+        /** VarValueOut */
+        VarValueOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
+        /** VariableSensOut */
+        VariableSensOut: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+            /** Basic */
+            basic: boolean;
+            /** Reduced Cost */
+            reduced_cost: string;
+            /** Cost */
+            cost: string;
+            cost_range: components["schemas"]["RangeOut"];
+            /** Interpretation */
+            interpretation: string;
+        };
+        /** VertexOut */
+        VertexOut: {
+            /** Label */
+            label: string;
+            /** X */
+            x: string;
+            /** Y */
+            y: string;
+            /** Z */
+            z: string;
+            /** Optimal */
+            optimal: boolean;
+        };
     };
-    /** ConstraintIn */
-    ConstraintIn: {
-      /** Coefficients */
-      coefficients: string[];
-      /**
-       * Relation
-       * @enum {string}
-       */
-      relation: "<=" | ">=" | "=";
-      /** Rhs */
-      rhs: string;
-    };
-    /** ConstraintStatusOut */
-    ConstraintStatusOut: {
-      /** Index */
-      index: number;
-      /** Variable */
-      variable: string | null;
-      /** Kind */
-      kind: ("holgura" | "exceso") | null;
-      /** Value */
-      value: string;
-      /** Active */
-      active: boolean;
-    };
-    /** ErrorResponse */
-    ErrorResponse: {
-      /** Errors */
-      errors: components["schemas"]["FieldErrorOut"][];
-    };
-    /** ExampleOut */
-    ExampleOut: {
-      /** Id */
-      id: number;
-      /** Nombre */
-      nombre: string;
-      /** Caso */
-      caso: string;
-      problem: components["schemas"]["ProblemIn"];
-    };
-    /** FieldErrorOut */
-    FieldErrorOut: {
-      /** Path */
-      path: (string | number)[];
-      /** Message */
-      message: string;
-    };
-    /** GraphOut */
-    GraphOut: {
-      /** Xmax */
-      xmax: string;
-      /** Ymax */
-      ymax: string;
-      /** Lines */
-      lines: components["schemas"]["LineOut"][];
-      /**
-       * Region
-       * @enum {string}
-       */
-      region: "bounded" | "unbounded" | "empty";
-      /** Polygon */
-      polygon: string[][];
-      /** Vertices */
-      vertices: components["schemas"]["VertexOut"][];
-      /** Z Line */
-      z_line: string[][] | null;
-      /** Optimal Segment */
-      optimal_segment: string[][] | null;
-      /** Path */
-      path: components["schemas"]["PathPointOut"][];
-      /** C */
-      c: string[];
-      /**
-       * Sense
-       * @enum {string}
-       */
-      sense: "max" | "min";
-    };
-    /** LineOut */
-    LineOut: {
-      /** Index */
-      index: number;
-      /** Label */
-      label: string;
-      /** A1 */
-      a1: string;
-      /** A2 */
-      a2: string;
-      /** B */
-      b: string;
-      /** Relation */
-      relation: string;
-      /** P1 */
-      p1: string[] | null;
-      /** P2 */
-      p2: string[] | null;
-      /** Redundant */
-      redundant: boolean;
-    };
-    /** MValueOut */
-    MValueOut: {
-      /** A */
-      a: string;
-      /** B */
-      b: string;
-    };
-    /** PathPointOut */
-    PathPointOut: {
-      /** Step */
-      step: number;
-      /** X */
-      x: string;
-      /** Y */
-      y: string;
-      /** Feasible */
-      feasible: boolean;
-    };
-    /** ProblemIn */
-    ProblemIn: {
-      /**
-       * Sense
-       * @enum {string}
-       */
-      sense: "max" | "min";
-      /** Objective */
-      objective: string[];
-      /** Constraints */
-      constraints: components["schemas"]["ConstraintIn"][];
-    };
-    /** RatioOut */
-    RatioOut: {
-      /** Row */
-      row: number;
-      /** Value */
-      value: string | null;
-      /** Eligible */
-      eligible: boolean;
-      /** Note */
-      note: string;
-    };
-    /** RowOpOut */
-    RowOpOut: {
-      /** Label */
-      label: string;
-      /** Target */
-      target: string;
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind: "scale" | "eliminate";
-      /** Operand Label */
-      operand_label: string;
-      /** Before */
-      before: components["schemas"]["MValueOut"][];
-      /** Operand */
-      operand: components["schemas"]["MValueOut"][] | null;
-      /** After */
-      after: components["schemas"]["MValueOut"][];
-    };
-    /** SolutionOut */
-    SolutionOut: {
-      /** Variables */
-      variables: components["schemas"]["VarValueOut"][];
-      /** Z */
-      z: string | null;
-      /** Constraints */
-      constraints: components["schemas"]["ConstraintStatusOut"][];
-      /** Alternative */
-      alternative: components["schemas"]["VarValueOut"][] | null;
-    };
-    /** SolveRequest */
-    SolveRequest: {
-      problem: components["schemas"]["ProblemIn"];
-      /**
-       * Method
-       * @default big_m
-       * @constant
-       */
-      method: "big_m";
-      /**
-       * Mode
-       * @enum {string}
-       */
-      mode: "direct" | "steps";
-    };
-    /** SolveResponse */
-    SolveResponse: {
-      /**
-       * Status
-       * @enum {string}
-       */
-      status: "optimal" | "infeasible" | "unbounded" | "iteration_limit";
-      /** Multiple */
-      multiple: boolean;
-      /** Degenerate */
-      degenerate: boolean;
-      /** Message */
-      message: string;
-      standard_form: components["schemas"]["StandardFormOut"];
-      /** Steps */
-      steps: components["schemas"]["StepOut"][] | null;
-      /** Alternative Steps */
-      alternative_steps: components["schemas"]["StepOut"][] | null;
-      solution: components["schemas"]["SolutionOut"];
-      /** Iterations */
-      iterations: number;
-      graph: components["schemas"]["GraphOut"] | null;
-      /** Graph Notice */
-      graph_notice: string | null;
-    };
-    /** StandardFormOut */
-    StandardFormOut: {
-      /** Columns */
-      columns: components["schemas"]["ColumnOut"][];
-      /** Notes */
-      notes: string[];
-      /** Minimize */
-      minimize: boolean;
-    };
-    /** StepOut */
-    StepOut: {
-      /** Index */
-      index: number;
-      /**
-       * Kind
-       * @enum {string}
-       */
-      kind: "initial" | "iteration" | "final";
-      /** Basis */
-      basis: string[];
-      /** Rows */
-      rows: string[][];
-      /** Rhs */
-      rhs: string[];
-      /** Z Row */
-      z_row: components["schemas"]["MValueOut"][];
-      z_value: components["schemas"]["MValueOut"];
-      /** Entering */
-      entering: number | null;
-      /** Entering Reason */
-      entering_reason: string | null;
-      /** Ratios */
-      ratios: components["schemas"]["RatioOut"][] | null;
-      /** Leaving Row */
-      leaving_row: number | null;
-      /** Leaving Reason */
-      leaving_reason: string | null;
-      /** Pivot */
-      pivot: string | null;
-      /** Operations */
-      operations: components["schemas"]["RowOpOut"][];
-      /** Prep Operations */
-      prep_operations: components["schemas"]["RowOpOut"][];
-      /** Degenerate */
-      degenerate: boolean;
-    };
-    /** VarValueOut */
-    VarValueOut: {
-      /** Name */
-      name: string;
-      /** Value */
-      value: string;
-    };
-    /** VertexOut */
-    VertexOut: {
-      /** Label */
-      label: string;
-      /** X */
-      x: string;
-      /** Y */
-      y: string;
-      /** Z */
-      z: string;
-      /** Optimal */
-      optimal: boolean;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  health_api_v1_health_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    health_api_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    solve_api_v1_solve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": {
-            [key: string]: string;
-          };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolveRequest"];
+            };
         };
-      };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolveResponse"];
+                };
+            };
+            /** @description Errores de validación por campo */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
     };
-  };
-  solve_api_v1_solve_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    examples_api_v1_examples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExampleOut"][];
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SolveRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SolveResponse"];
-        };
-      };
-      /** @description Errores de validación por campo */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  examples_api_v1_examples_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ExampleOut"][];
-        };
-      };
-    };
-  };
 }

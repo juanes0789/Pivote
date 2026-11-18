@@ -116,3 +116,21 @@ def test_graph_null_for_three_vars():
     body = client.post("/api/v1/solve", json={"problem": p, "mode": "direct"}).json()
     assert body["graph"] is None
     assert body["graph_notice"] == "El método gráfico solo aplica con 2 variables (este problema tiene 3)."
+
+
+def test_sensitivity_in_response():
+    body = client.post("/api/v1/solve", json={"problem": P1, "mode": "direct"}).json()
+    s = body["sensitivity"]
+    assert s["constraints"][1]["shadow_price"] == "22"
+    assert s["constraints"][0]["rhs_range"] == {"low": s["constraints"][0]["rhs_range"]["low"], "high": s["constraints"][0]["rhs_range"]["high"]}
+    assert s["variables"][0]["cost_range"]["low"] is not None
+    infeasible = {
+        "sense": "max",
+        "objective": ["1", "1"],
+        "constraints": [
+            {"coefficients": ["1", "1"], "relation": "<=", "rhs": "2"},
+            {"coefficients": ["1", "1"], "relation": ">=", "rhs": "5"},
+        ],
+    }
+    body = client.post("/api/v1/solve", json={"problem": infeasible, "mode": "direct"}).json()
+    assert body["sensitivity"] is None

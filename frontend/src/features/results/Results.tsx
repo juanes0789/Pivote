@@ -3,6 +3,7 @@ import { isStale, useProblem } from "../../store/problem";
 import { Segmented } from "../../ui/Segmented";
 import { useSolve } from "../editor/useSolve";
 import { GraphPanel } from "./GraphPanel";
+import { Sensitivity } from "./Sensitivity";
 import { SpecialCaseBanner } from "./SpecialCaseBanner";
 import { StepByStep } from "./StepByStep";
 import { Summary } from "./Summary";
@@ -34,6 +35,9 @@ export function Results() {
           <Tabs.Trigger value="graph" className={tabClass}>
             Gráfico
           </Tabs.Trigger>
+          <Tabs.Trigger value="sensitivity" className={tabClass}>
+            Sensibilidad
+          </Tabs.Trigger>
         </Tabs.List>
         <div className="ml-auto py-2">
           <Segmented
@@ -60,6 +64,9 @@ export function Results() {
         <SpecialCaseBanner result={result} />
         <Tabs.Content value="summary">
           <Summary result={result} />
+        </Tabs.Content>
+        <Tabs.Content value="sensitivity">
+          <Sensitivity result={result} />
         </Tabs.Content>
         <Tabs.Content value="graph">
           {result.graph ? (

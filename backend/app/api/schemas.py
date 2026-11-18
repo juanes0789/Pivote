@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from app.analysis.result import Result
 from app.domain.numbers import MValue, fmt_fraction
+from app.analysis.sensitivity import Range, Sensitivity
 from app.domain.problem import ProblemIn
 from app.graphical.geometry import GraphData
 from app.solvers.big_m import RowOp, TableauStep
@@ -105,6 +106,7 @@ class SolveResponse(BaseModel):
     iterations: int
     graph: GraphOut | None
     graph_notice: str | None
+    sensitivity: SensitivityOut | None
 
 
 class LineOut(BaseModel):
@@ -146,6 +148,36 @@ class GraphOut(BaseModel):
     path: list[PathPointOut]
     c: list[str]
     sense: Literal["max", "min"]
+
+
+class RangeOut(BaseModel):
+    low: str | None
+    high: str | None
+
+
+class ConstraintSensOut(BaseModel):
+    index: int
+    shadow_price: str
+    rhs: str
+    rhs_range: RangeOut
+    active: bool
+    interpretation: str
+
+
+class VariableSensOut(BaseModel):
+    name: str
+    value: str
+    basic: bool
+    reduced_cost: str
+    cost: str
+    cost_range: RangeOut
+    interpretation: str
+
+
+class SensitivityOut(BaseModel):
+    constraints: list[ConstraintSensOut]
+    variables: list[VariableSensOut]
+    notes: list[str]
 
 
 class FieldErrorOut(BaseModel):
@@ -250,6 +282,42 @@ def graph_out(g: GraphData) -> GraphOut:
     )
 
 
+def _range(r: Range) -> RangeOut:
+    return RangeOut(
+        low=None if r.low is None else fmt_fraction(r.low),
+        high=None if r.high is None else fmt_fraction(r.high),
+    )
+
+
+def sensitivity_out(s: Sensitivity) -> SensitivityOut:
+    return SensitivityOut(
+        constraints=[
+            ConstraintSensOut(
+                index=c.index,
+                shadow_price=fmt_fraction(c.shadow_price),
+                rhs=fmt_fraction(c.rhs),
+                rhs_range=_range(c.rhs_range),
+                active=c.active,
+                interpretation=c.interpretation,
+            )
+            for c in s.constraints
+        ],
+        variables=[
+            VariableSensOut(
+                name=v.name,
+                value=fmt_fraction(v.value),
+                basic=v.basic,
+                reduced_cost=fmt_fraction(v.reduced_cost),
+                cost=fmt_fraction(v.cost),
+                cost_range=_range(v.cost_range),
+                interpretation=v.interpretation,
+            )
+            for v in s.variables
+        ],
+        notes=s.notes,
+    )
+
+
 def solve_response(
     sf: StandardForm,
     steps: list[TableauStep],
@@ -257,6 +325,7 @@ def solve_response(
     mode: str,
     graph: GraphData | None = None,
     n: int = 2,
+    sensitivity: Sensitivity | None = None,
 ) -> SolveResponse:
     def vars_out(vs):
         return [VarValueOut(name=v.name, value=fmt_fraction(v.value)) for v in vs]
@@ -296,4 +365,5 @@ def solve_response(
         graph_notice=None
         if n == 2
         else f"El método gráfico solo aplica con 2 variables (este problema tiene {n}).",
+        sensitivity=None if sensitivity is None else sensitivity_out(sensitivity),
     )

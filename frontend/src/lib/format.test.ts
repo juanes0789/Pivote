@@ -45,3 +45,13 @@ describe("subText", () => {
     expect(subText("Max (−Z) = −4X1 − X2; X1 + 2X2 ≤ 4")).toBe("Max (−Z) = −4X₁ − X₂; X₁ + 2X₂ ≤ 4");
   });
 });
+
+import { fmtRange } from "./format";
+
+describe("fmtRange", () => {
+  it("intervalos con infinito", () => {
+    expect(fmtRange({ low: "6", high: "18" }, "frac")).toBe("[6, 18]");
+    expect(fmtRange({ low: "2", high: null }, "frac")).toBe("[2, ∞)");
+    expect(fmtRange({ low: null, high: "-3/2" }, "frac")).toBe("(−∞, −3/2]");
+  });
+});
