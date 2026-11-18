@@ -73,7 +73,7 @@ backend/                     API (FastAPI). Toda la matemática vive aquí, con 
   app/api/                   rutas /api/v1/* y el contrato JSON
   tests/                     incluye los 7 problemas del enunciado y verificación contra scipy
 frontend/                    React + TypeScript (Vite). Solo presenta; los tipos se generan de la API.
-docs/                        diseño, planes y capturas de pantalla
+docs/capturas/               capturas de pantalla para el manual de usuario
 ```
 
 ## Fuentes
