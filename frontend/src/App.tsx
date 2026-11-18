@@ -1,4 +1,5 @@
 import { Editor } from "./features/editor/Editor";
+import { FileActions } from "./features/editor/FileActions";
 import { EditorStrip } from "./features/editor/EditorStrip";
 import { Results } from "./features/results/Results";
 import { useProblem } from "./store/problem";
@@ -13,7 +14,7 @@ export default function App() {
           <p className="text-lg font-bold">
             Pivote <span className="text-blue">/ clase</span>
           </p>
-          <p className="hidden text-sm text-soft sm:block">Programación lineal paso a paso</p>
+          <FileActions />
         </header>
         {editorOpen ? <Editor /> : <EditorStrip />}
         {result && !editorOpen && <Results />}
