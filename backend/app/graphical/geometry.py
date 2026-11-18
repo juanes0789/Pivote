@@ -107,14 +107,14 @@ def _clip(polygon: list[Point], a1: Fraction, a2: Fraction, b: Fraction) -> list
     return dedup
 
 
-def _segment_in_box(a1, a2, b, xmax, ymax) -> tuple[Point, Point] | None:
-    """Tramo de la recta a1x + a2y = b dentro de la caja [0,xmax]×[0,ymax]."""
+def _segment_in_box(a1, a2, b, xmax, ymax, xmin=Fraction(0), ymin=Fraction(0)) -> tuple[Point, Point] | None:
+    """Tramo de la recta a1x + a2y = b dentro de la caja [xmin,xmax]×[ymin,ymax]."""
     if a1 == 0 and a2 == 0:
         return None
     pts: set[Point] = set()
-    for edge in ((1, 0, 0), (1, 0, xmax), (0, 1, 0), (0, 1, ymax)):
+    for edge in ((1, 0, xmin), (1, 0, xmax), (0, 1, ymin), (0, 1, ymax)):
         q = _intersection((a1, a2, b), tuple(Fraction(v) for v in edge))
-        if q and 0 <= q[0] <= xmax and 0 <= q[1] <= ymax:
+        if q and xmin <= q[0] <= xmax and ymin <= q[1] <= ymax:
             pts.add(q)
     if len(pts) < 2:
         return None
@@ -172,7 +172,12 @@ def graph_2d(p: Problem, sf: StandardForm, steps: list[TableauStep], result: Res
     empty = not found or result.status == "infeasible"
     unbounded = not empty and (result.status == "unbounded" or _region_unbounded(p))
 
-    reference = crossings if empty else found
+    # Puntos del recorrido del simplex (pueden estar fuera de la región si hay artificiales).
+    path_points = []
+    for step in steps:
+        values = column_values(sf, step)
+        path_points.append((values[0], values[1]))
+    reference = (crossings if empty else found) + path_points
     x_icepts = [b / a1 for a1, a2, b in eqs if a1 != 0]
     y_icepts = [b / a2 for a1, a2, b in eqs if a2 != 0]
     xmax = _box_extent([q[0] for q in reference], x_icepts)
@@ -234,6 +239,10 @@ def graph_2d(p: Problem, sf: StandardForm, steps: list[TableauStep], result: Res
     z_line = None
     if result.status == "optimal" and result.z is not None:
         z_line = _segment_in_box(c[0], c[1], result.z, xmax, ymax)
+        if z_line is None:
+            # La recta solo toca la caja en un punto (p. ej. óptimo en el origen): se dibuja un tramo
+            # que sale un poco del primer cuadrante para que se vea.
+            z_line = _segment_in_box(c[0], c[1], result.z, xmax, ymax, -xmax / 8, -ymax / 8)
 
     optimal_segment = None
     if result.multiple and result.alternative:

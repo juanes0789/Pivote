@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ApiValidationError, downloadPdf } from "../../api/client";
+import { downloadBlob } from "../../lib/download";
 import { parseProblemFile, serializeProblem } from "../../lib/problemFile";
 import { useProblem } from "../../store/problem";
 
@@ -12,12 +13,7 @@ export function FileActions() {
 
   const save = () => {
     const blob = new Blob([serializeProblem(useProblem.getState().problem)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "pivote-problema.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, "pivote-problema.json");
   };
 
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -26,12 +22,7 @@ export function FileActions() {
     setPdfBusy(true);
     try {
       const blob = await downloadPdf({ problem, method, mode: "steps" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "pivote-solucion.pdf";
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, "pivote-solucion.pdf");
       setError(null);
     } catch (e) {
       if (e instanceof ApiValidationError) {

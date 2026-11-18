@@ -176,7 +176,7 @@ class VariableSensOut(BaseModel):
     name: str
     value: str
     basic: bool
-    reduced_cost: str
+    reduced_cost: str | None
     cost: str
     cost_range: RangeOut
     interpretation: str
@@ -351,7 +351,7 @@ def sensitivity_out(s: Sensitivity) -> SensitivityOut:
                 name=v.name,
                 value=fmt_fraction(v.value),
                 basic=v.basic,
-                reduced_cost=fmt_fraction(v.reduced_cost),
+                reduced_cost=None if v.reduced_cost is None else fmt_fraction(v.reduced_cost),
                 cost=fmt_fraction(v.cost),
                 cost_range=_range(v.cost_range),
                 interpretation=v.interpretation,

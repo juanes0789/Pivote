@@ -76,7 +76,22 @@ def tableau(step: StepOut, columns: list[str], minimize: bool) -> str:
             fill = RED_BG if is_row else GREEN_BG if is_col else None
             cells.append(_cell(v, fill, bold=pivot))
     cols = len(header)
-    return f"#table(columns: {cols}, align: right, {', '.join(cells)})\n"
+    table = f"#table(columns: {cols}, align: right, {', '.join(cells)})"
+    size = _table_text_size(cols)
+    if size is None:
+        return table + "\n"
+    return f"#text(size: {size})[#set table(inset: 2.5pt)\n{table}]\n"
+
+
+def _table_text_size(cols: int) -> str | None:
+    """Letra más pequeña para tableros anchos (hasta 10 variables + holguras + artificiales)."""
+    if cols <= 12:
+        return None
+    if cols <= 18:
+        return "7.5pt"
+    if cols <= 26:
+        return "6pt"
+    return "5pt"
 
 
 def row_ops(ops: list[RowOpOut], columns: list[str]) -> str:
@@ -93,11 +108,25 @@ def matrix(label: str, rows: list[list[str]]) -> str:
 
 
 def build_pdf(problem: Problem, resp: SolveResponse) -> bytes:
+    source = build_source(problem, resp)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "main.typ").write_text(source, encoding="utf-8")
+        if resp.graph:
+            (root / "grafico.svg").write_text(graph_svg(resp.graph), encoding="utf-8")
+        return typst.compile(str(root / "main.typ"), root=str(root))
+
+
+def build_source(problem: Problem, resp: SolveResponse) -> str:
+    """Código Typst del reporte (separado de la compilación para poder probarlo)."""
     names = [f"X{j + 1}" for j in range(problem.n)]
     columns = [c.name for c in resp.standard_form.columns]
     minimize = resp.standard_form.minimize
     method_name = {"big_m": "Gran M", "revised": "Simplex revisado", "both": "Gran M y simplex revisado"}[resp.method]
-    doc = [HEAD, heading("Pivote: solución paso a paso", 1)]
+    doc = [HEAD]
+    if len(columns) + 5 > 18:
+        doc.append("#set page(flipped: true)\n")  # tableros anchos: hoja horizontal
+    doc.append(heading("Pivote: solución paso a paso", 1))
 
     doc.append(heading("Problema", 2))
     doc.append(par(f"{'Max' if problem.sense == 'max' else 'Min'} Z = {fmt_expr(problem.c, names)}"))
@@ -159,7 +188,8 @@ def build_pdf(problem: Problem, resp: SolveResponse) -> bytes:
                            f"factible {_range(c.rhs_range)}. {c.interpretation}"))
         doc.append(heading("Coeficientes de la función objetivo", 3))
         for v in s.variables:
-            doc.append(par(f"{v.name}: costo reducido {_f(v.reduced_cost)}; intervalo para permanecer óptima "
+            reduced = "—" if v.reduced_cost is None else _f(v.reduced_cost)
+            doc.append(par(f"{v.name}: costo reducido {reduced}; intervalo para permanecer óptima "
                            f"{_range(v.cost_range)}. {v.interpretation}"))
         for n in s.notes:
             doc.append(par(n))
@@ -170,13 +200,7 @@ def build_pdf(problem: Problem, resp: SolveResponse) -> bytes:
         for r in resp.comparison.rows:
             doc.append(par(f"Iteración {r.iteration}: base {', '.join(r.basis_big_m)}; entra {r.entering}, sale {r.leaving}."))
 
-    source = "".join(doc)
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        (root / "main.typ").write_text(source, encoding="utf-8")
-        if resp.graph:
-            (root / "grafico.svg").write_text(graph_svg(resp.graph), encoding="utf-8")
-        return typst.compile(str(root / "main.typ"), root=str(root))
+    return "".join(doc)
 
 
 def _steps_section(steps: list[StepOut], columns: list[str], minimize: bool) -> list[str]:

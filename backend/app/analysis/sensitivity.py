@@ -37,7 +37,7 @@ class VariableSens:
     name: str
     value: Fraction
     basic: bool
-    reduced_cost: Fraction
+    reduced_cost: Fraction | None  # None: dominado por M (la variable no puede crecer)
     cost: Fraction
     cost_range: Range
     interpretation: str
@@ -81,6 +81,8 @@ def sensitivity(p: Problem, sf: StandardForm, final: TableauStep, result: Result
     binv = [[final.rows[k][sf.basis[i]] for i in range(m)] for k in range(m)]
     c_b = [sf.cost[j].a for j in final.basis]  # costos internos sin M
     x_b = list(final.rhs)
+    # Artificiales que quedaron básicas en 0 (solución degenerada con = o ≥): deben seguir en 0.
+    art_rows = [k for k in range(m) if sf.columns[final.basis[k]].kind == "artificial"]
 
     constraints: list[ConstraintSens] = []
     for i in range(m):
@@ -88,13 +90,21 @@ def sensitivity(p: Problem, sf: StandardForm, final: TableauStep, result: Result
         y = sum((c_b[k] * binv[k][i] for k in range(m)), Fraction(0))
         shadow = y * (-1 if negated else 1) * (-1 if flip_obj else 1)
         d = [binv[k][i] for k in range(m)]
-        lo, hi = _interval(
-            [-x_b[k] / d[k] for k in range(m) if d[k] > 0],
-            [-x_b[k] / d[k] for k in range(m) if d[k] < 0],
-        )
+        if any(d[k] != 0 for k in art_rows):
+            lo, hi = Fraction(0), Fraction(0)  # cualquier cambio sacaría la artificial de 0
+        else:
+            lo, hi = _interval(
+                [-x_b[k] / d[k] for k in range(m) if d[k] > 0 and k not in art_rows],
+                [-x_b[k] / d[k] for k in range(m) if d[k] < 0 and k not in art_rows],
+            )
         rhs_range = _shift(p.b[i], lo, hi, negated)
         status = result.constraints[i]
-        if shadow != 0:
+        if rhs_range.low is not None and rhs_range.low == rhs_range.high:
+            text = (
+                f"El lado derecho de la restricción {i + 1} no puede cambiar sin que la base actual deje de ser "
+                f"factible (solución degenerada): el precio sombra {fmt_num(shadow)} solo vale para este valor exacto."
+            )
+        elif shadow != 0:
             verb = "aumenta" if shadow > 0 else "disminuye"
             text = (
                 f"Cada unidad adicional en el lado derecho de la restricción {i + 1} {verb} Z en "
@@ -121,17 +131,26 @@ def sensitivity(p: Problem, sf: StandardForm, final: TableauStep, result: Result
     for j in range(p.n):
         name = f"X{j + 1}"
         c = p.c[j]
-        e_j = final.z_row[j].a
+        e = final.z_row[j]  # evaluador con M: si su parte M es positiva, ningún cambio de cⱼ lo vuelve negativo
+        e_j = e.a
+        # Solo limitan las no básicas con evaluador sin M (las dominadas por +M nunca se vuelven atractivas).
+        finite = [k for k in nonbasic if final.z_row[k].b == 0]
         if j in final.basis:
             r = final.basis.index(j)
             lo, hi = _interval(
-                [-final.z_row[k].a / final.rows[r][k] for k in nonbasic if final.rows[r][k] > 0],
-                [-final.z_row[k].a / final.rows[r][k] for k in nonbasic if final.rows[r][k] < 0],
+                [-final.z_row[k].a / final.rows[r][k] for k in finite if final.rows[r][k] > 0],
+                [-final.z_row[k].a / final.rows[r][k] for k in finite if final.rows[r][k] < 0],
             )
             cost_range = _shift(c, lo, hi, flip_obj)
             text = (
                 f"{name} está en la base (vale {fmt_num(values[j])}). La solución óptima no cambia mientras "
                 f"su coeficiente {_range_text(cost_range)}; Z sí cambia con él."
+            )
+        elif e.b > 0:
+            cost_range = Range(None, None)
+            text = (
+                f"{name} vale 0 y ningún cambio en su coeficiente la vuelve conveniente: las restricciones no le "
+                "permiten crecer sin perder la factibilidad."
             )
         else:
             cost_range = _shift(c, None, e_j, flip_obj)
@@ -145,7 +164,8 @@ def sensitivity(p: Problem, sf: StandardForm, final: TableauStep, result: Result
                     f"{name} no entra en la solución (vale 0). Su utilidad tendría que aumentar al menos "
                     f"{fmt_num(e_j)} para que convenga incluirla."
                 )
-        variables.append(VariableSens(name, values[j], j in final.basis, e_j, c, cost_range, text))
+        reduced = None if (j not in final.basis and e.b > 0) else e_j
+        variables.append(VariableSens(name, values[j], j in final.basis, reduced, c, cost_range, text))
 
     notes = []
     if result.degenerate:

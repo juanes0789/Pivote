@@ -103,7 +103,7 @@ export function Sensitivity({ result }: { result: SolveResponse }) {
                     <td className={`${td} font-semibold`}>{subName(v.name)}</td>
                     <td className={`${td} text-right`}>{f(v.value)}</td>
                     <td className={td}>{v.basic ? "Básica" : "No básica"}</td>
-                    <td className={`${td} text-right`}>{f(v.reduced_cost)}</td>
+                    <td className={`${td} text-right`}>{v.reduced_cost === null ? "—" : f(v.reduced_cost)}</td>
                     <td className={`${td} text-right`}>{f(v.cost)}</td>
                     <td className={`${td} text-right`}>{fmtRange(v.cost_range, mode)}</td>
                   </tr>
