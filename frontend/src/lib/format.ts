@@ -37,3 +37,15 @@ export function fmtM(v: MValue, mode: NumMode): string {
   if (isZero(v.a)) return mPart;
   return `${mPart} ${isNegative(v.a) ? MINUS : "+"} ${fmtFrac(abs(v.a), mode)}`;
 }
+
+const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉";
+
+/** "X12" → "X₁₂", "S3" → "S₃". */
+export function subName(name: string): string {
+  return name.replace(/\d+$/, (d) => d.split("").map((c) => SUBSCRIPTS[Number(c)]).join(""));
+}
+
+/** Subíndices para X/S/R numeradas dentro de un texto libre ("Entra X2" → "Entra X₂"). */
+export function subText(text: string): string {
+  return text.replace(/(?<![A-Za-z])([XSR])([1-9]\d*)\b/g, (_, letter: string, d: string) => subName(letter + d));
+}

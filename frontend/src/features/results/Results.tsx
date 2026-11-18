@@ -1,6 +1,68 @@
+import * as Tabs from "@radix-ui/react-tabs";
 import { useProblem } from "../../store/problem";
+import { Segmented } from "../../ui/Segmented";
+import { useSolve } from "../editor/useSolve";
+import { SpecialCaseBanner } from "./SpecialCaseBanner";
+import { StepByStep } from "./StepByStep";
+import { Summary } from "./Summary";
+
+const tabClass =
+  "px-1 py-2.5 text-sm text-soft data-[state=active]:font-semibold data-[state=active]:text-ink data-[state=active]:shadow-[inset_0_-2.5px_0_#1F4FD1]";
 
 export function Results() {
   const result = useProblem((s) => s.result);
-  return <div className="p-7">{result?.message}</div>;
+  const stale = useProblem((s) => s.stale);
+  const numMode = useProblem((s) => s.numMode);
+  const setNumMode = useProblem((s) => s.setNumMode);
+  const { run, pending } = useSolve();
+  if (!result) return null;
+  const hasSteps = result.steps !== null;
+
+  return (
+    <Tabs.Root defaultValue={hasSteps ? "steps" : "summary"} key={hasSteps ? "s" : "d"}>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-5 sm:px-7">
+        <Tabs.List aria-label="Resultados" className="flex gap-6">
+          <Tabs.Trigger value="summary" className={tabClass}>
+            Resumen
+          </Tabs.Trigger>
+          {hasSteps && (
+            <Tabs.Trigger value="steps" className={tabClass}>
+              Paso a paso
+            </Tabs.Trigger>
+          )}
+        </Tabs.List>
+        <div className="ml-auto py-2">
+          <Segmented
+            label="Formato de los números"
+            value={numMode}
+            options={[
+              { value: "frac", label: "Fracciones" },
+              { value: "dec", label: "Decimales" },
+            ]}
+            onChange={(v) => setNumMode(v as "frac" | "dec")}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-5 p-5 sm:p-7">
+        {stale && (
+          <div className="flex flex-wrap items-center gap-3 rounded-md border border-dashed border-blue/60 bg-blue/5 px-4 py-2.5 text-sm">
+            Los resultados corresponden a la versión anterior del problema.
+            <button type="button" onClick={run} disabled={pending} className="font-semibold text-blue hover:underline">
+              {pending ? "Resolviendo…" : "Resolver de nuevo"}
+            </button>
+          </div>
+        )}
+        <SpecialCaseBanner result={result} />
+        <Tabs.Content value="summary">
+          <Summary result={result} />
+        </Tabs.Content>
+        {hasSteps && (
+          <Tabs.Content value="steps">
+            <StepByStep result={result} />
+          </Tabs.Content>
+        )}
+      </div>
+    </Tabs.Root>
+  );
 }

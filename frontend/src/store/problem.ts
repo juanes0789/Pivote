@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { ConstraintIn, FieldError, ProblemIn, SolveResponse } from "../api/client";
+import type { NumMode } from "../lib/format";
 
 export const MAX_VARIABLES = 10;
 export const MAX_CONSTRAINTS = 10;
@@ -16,6 +17,7 @@ type State = {
   /** Errores por campo; la clave es la ruta unida por puntos, ej. "constraints.1.rhs". */
   fieldErrors: Record<string, string>;
   editorOpen: boolean;
+  numMode: NumMode;
 };
 
 type Actions = {
@@ -34,6 +36,7 @@ type Actions = {
   setFieldErrors: (errors: FieldError[]) => void;
   openEditor: () => void;
   closeEditor: () => void;
+  setNumMode: (m: NumMode) => void;
 };
 
 const emptyConstraint = (n: number): ConstraintIn => ({
@@ -49,6 +52,7 @@ export const initialState = (): State => ({
   stale: false,
   fieldErrors: {},
   editorOpen: true,
+  numMode: "frac",
 });
 
 export const errorKey = (path: (string | number)[]) => path.join(".");
@@ -126,5 +130,6 @@ export const useProblem = create<State & Actions>()((set) => {
       set({ fieldErrors: Object.fromEntries(errors.map((e) => [errorKey(e.path), e.message])) }),
     openEditor: () => set({ editorOpen: true }),
     closeEditor: () => set({ editorOpen: false }),
+    setNumMode: (numMode) => set({ numMode }),
   };
 });

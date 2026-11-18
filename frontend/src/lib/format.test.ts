@@ -24,3 +24,23 @@ describe("fmtM", () => {
     expect(fmtM({ a: "1/2", b: "7/2" }, "frac")).toBe("7/2M + 1/2");
   });
 });
+
+import { subName } from "./format";
+
+describe("subName", () => {
+  it("convierte el índice en subíndice", () => {
+    expect(subName("X1")).toBe("X₁");
+    expect(subName("R10")).toBe("R₁₀");
+  });
+});
+
+import { subText } from "./format";
+
+describe("subText", () => {
+  it("pone subíndices a los nombres de variables dentro de un texto", () => {
+    expect(subText("Entra X2: sale S10 y R3, no XS1a")).toBe("Entra X₂: sale S₁₀ y R₃, no XS1a");
+    expect(subText("F2 ← F2 / 3")).toBe("F2 ← F2 / 3");
+    expect(subText("R0 ← R0 − M·F1")).toBe("R0 ← R0 − M·F1");
+    expect(subText("Max (−Z) = −4X1 − X2; X1 + 2X2 ≤ 4")).toBe("Max (−Z) = −4X₁ − X₂; X₁ + 2X₂ ≤ 4");
+  });
+});
