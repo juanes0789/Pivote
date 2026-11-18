@@ -85,3 +85,14 @@ def test_standard_form_reports_minimize():
     p = {**P1, "sense": "min"}
     body = client.post("/api/v1/solve", json={"problem": p, "mode": "direct"}).json()
     assert body["standard_form"]["minimize"] is True
+
+
+def test_row_operations_in_api():
+    body = client.post("/api/v1/solve", json={"problem": P1, "mode": "steps"}).json()
+    op = body["steps"][0]["operations"][1]
+    assert op["label"] == "F1 ← F1 − (1)·F2"
+    assert op["kind"] == "eliminate"
+    assert op["operand_label"] == "− (1)·F2"
+    assert op["before"][-1] == {"a": "100", "b": "0"}
+    assert op["after"][0] == {"a": "5/3", "b": "0"}
+    assert body["steps"][0]["prep_operations"] == []

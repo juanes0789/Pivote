@@ -32,7 +32,8 @@ export function fmtFrac(s: string, mode: NumMode): string {
 export function fmtM(v: MValue, mode: NumMode): string {
   if (isZero(v.b)) return fmtFrac(v.a, mode);
   const coef = abs(v.b);
-  const coefText = parse(coef)[0] === 1 && parse(coef)[1] === 1 ? "" : fmtFrac(coef, mode);
+  const [num, den] = parse(coef);
+  const coefText = num === 1 && den === 1 ? "" : den !== 1 && mode === "frac" ? `(${coef})` : fmtFrac(coef, mode);
   const mPart = `${isNegative(v.b) ? MINUS : ""}${coefText}M`;
   if (isZero(v.a)) return mPart;
   return `${mPart} ${isNegative(v.a) ? MINUS : "+"} ${fmtFrac(abs(v.a), mode)}`;

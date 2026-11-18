@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SolveResponse, StepOut } from "../../api/client";
 import { subName, subText } from "../../lib/format";
+import { RowOperations } from "./RowOperations";
 import { Tableau } from "./Tableau";
 
 type Stop =
@@ -26,20 +27,6 @@ function buildStops(result: SolveResponse): Stop[] {
     stops.push({ kind: "alternative", label: i === 0 ? "Hacia la solución alterna" : "Solución alterna", step, last: i === alt.length - 1 }),
   );
   return stops;
-}
-
-function Ops({ title, ops }: { title: string; ops: string[] }) {
-  if (!ops.length) return null;
-  return (
-    <div>
-      <h4 className="mb-1 text-sm font-semibold text-soft">{title}</h4>
-      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums">
-        {ops.map((op) => (
-          <li key={op}>{subText(op)}</li>
-        ))}
-      </ul>
-    </div>
-  );
 }
 
 function Reasons({ step }: { step: StepOut }) {
@@ -139,9 +126,10 @@ export function StepByStep({ result }: { result: SolveResponse }) {
             Variables: {result.standard_form.columns.map((c) => subName(c.name)).join(", ")} — todas ≥ 0. Base inicial:{" "}
             {first.basis.map(subName).join(", ")}.
           </p>
-          <Ops
+          <RowOperations
             title="El renglón 0 se escribe en términos de las no básicas (se anulan las M de las artificiales):"
             ops={first.prep_operations}
+            columns={columns}
           />
           <Tableau step={first} columns={columns} marks={false} minimize={minimize} />
         </section>
@@ -152,7 +140,11 @@ export function StepByStep({ result }: { result: SolveResponse }) {
           <h3 className="text-base font-semibold">{stop.label}</h3>
           <Tableau step={stop.step} columns={columns} marks={stop.step.entering !== null} minimize={minimize} />
           <Reasons step={stop.step} />
-          <Ops title="Operaciones de fila para obtener el siguiente tablero:" ops={stop.step.operations} />
+          <RowOperations
+            title="Operaciones de fila para obtener el siguiente tablero, una por una:"
+            ops={stop.step.operations}
+            columns={columns}
+          />
           {stop.kind === "alternative" && stop.last && <p className="text-blue">{subText(result.message)}</p>}
         </section>
       )}

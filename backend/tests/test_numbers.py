@@ -56,3 +56,11 @@ def test_mvalue_zero_and_json():
 def test_fmt():
     assert fmt_fraction(Fraction(-2, 5)) == "-2/5"
     assert fmt_fraction(Fraction(3)) == "3"
+
+
+def test_fmt_mvalue_fraction_coefficient_in_parentheses():
+    from app.explain.texts import fmt_mvalue
+
+    assert fmt_mvalue(MValue(Fraction(-1), Fraction(25, 4))) == "(25/4)M − 1"
+    assert fmt_mvalue(MValue(Fraction(0), Fraction(-5, 4))) == "−(5/4)M"
+    assert fmt_mvalue(MValue(Fraction(4), Fraction(-25))) == "−25M + 4"

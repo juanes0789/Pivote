@@ -21,7 +21,8 @@ describe("fmtM", () => {
     expect(fmtM({ a: "-80", b: "0" }, "frac")).toBe("−80");
     expect(fmtM({ a: "0", b: "0" }, "frac")).toBe("0");
     expect(fmtM({ a: "-1", b: "-1" }, "frac")).toBe("−M − 1");
-    expect(fmtM({ a: "1/2", b: "7/2" }, "frac")).toBe("7/2M + 1/2");
+    expect(fmtM({ a: "1/2", b: "7/2" }, "frac")).toBe("(7/2)M + 1/2");
+    expect(fmtM({ a: "1/5", b: "-5/4" }, "frac")).toBe("−(5/4)M + 1/5");
   });
 });
 

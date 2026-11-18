@@ -22,6 +22,45 @@ class Ratio:
 
 
 @dataclass
+class RowOp:
+    """Una operación de fila con su resultado, para mostrarla aplicada paso a paso.
+
+    Los vectores traen las columnas del tablero y, al final, el lado derecho.
+    `operand` es |factor|·(fila pivote ya escalada); el signo va en `operand_label`.
+    """
+
+    label: str  # "F1 ← F1 − (5)·F2"
+    target: str  # "F1" o "R0"
+    kind: Literal["scale", "eliminate"]
+    operand_label: str  # "÷ 20", "− (5)·F2", "+ (80)·F2", "− M·F1"
+    before: list[MValue]
+    operand: list[MValue] | None
+    after: list[MValue]
+
+
+def _vec(row: list[Fraction], rhs: Fraction) -> list[MValue]:
+    return [MValue.from_fraction(v) for v in row] + [MValue.from_fraction(rhs)]
+
+
+def _zvec(z_row: list[MValue], z_value: MValue) -> list[MValue]:
+    return list(z_row) + [z_value]
+
+
+def _eliminate_op(target: str, coef_text: str, negative: bool, source: str, before, operand, after) -> RowOp:
+    sign = "+" if negative else texts.MINUS
+    coef = coef_text if coef_text == "M" else f"({coef_text})"
+    return RowOp(
+        label=texts.row_op(target, coef_text, negative, source),
+        target=target,
+        kind="eliminate",
+        operand_label=f"{sign} {coef}·{source}",
+        before=before,
+        operand=operand,
+        after=after,
+    )
+
+
+@dataclass
 class TableauStep:
     """Estado del tablero ANTES del pivote de la iteración (o el tablero final)."""
 
@@ -38,8 +77,8 @@ class TableauStep:
     leaving_row: int | None = None
     leaving_reason: str | None = None
     pivot: Fraction | None = None
-    operations: list[str] = field(default_factory=list)
-    prep_operations: list[str] = field(default_factory=list)
+    operations: list[RowOp] = field(default_factory=list)
+    prep_operations: list[RowOp] = field(default_factory=list)
     degenerate: bool = False
 
 
@@ -72,7 +111,7 @@ class Tableau:
         )
 
 
-def initial_tableau(sf: StandardForm) -> tuple[Tableau, list[str]]:
+def initial_tableau(sf: StandardForm) -> tuple[Tableau, list[RowOp]]:
     """Renglón 0 = −c, y luego se anulan las M de las columnas básicas (artificiales)."""
     t = Tableau(
         basis=list(sf.basis),
@@ -81,14 +120,22 @@ def initial_tableau(sf: StandardForm) -> tuple[Tableau, list[str]]:
         z_row=[-c for c in sf.cost],
         z_value=ZERO,
     )
-    ops: list[str] = []
+    ops: list[RowOp] = []
     for i, j in enumerate(t.basis):
         coef = t.z_row[j]
         if coef.is_zero():
             continue
+        before = _zvec(t.z_row, t.z_value)
+        size = abs_m(coef)
+        operand = [size * x for x in t.rows[i]] + [size * t.rhs[i]]
         t.z_row = [z - coef * a for z, a in zip(t.z_row, t.rows[i])]
         t.z_value = t.z_value - coef * t.rhs[i]
-        ops.append(texts.row_op("R0", texts.fmt_mvalue(abs_m(coef)), coef.is_negative(), f"F{i + 1}"))
+        ops.append(
+            _eliminate_op(
+                "R0", texts.fmt_mvalue(size), coef.is_negative(), f"F{i + 1}",
+                before, operand, _zvec(t.z_row, t.z_value),
+            )
+        )
     return t, ops
 
 
@@ -96,28 +143,55 @@ def abs_m(v: MValue) -> MValue:
     return -v if v.is_negative() else v
 
 
-def pivot(t: Tableau, r: int, c: int) -> list[str]:
-    """Pivotea sobre (r, c), actualiza la base y devuelve las operaciones de fila en texto."""
-    ops: list[str] = []
+def pivot(t: Tableau, r: int, c: int) -> list[RowOp]:
+    """Pivotea sobre (r, c), actualiza la base y devuelve cada operación de fila con su resultado."""
+    ops: list[RowOp] = []
+    src = f"F{r + 1}"
     p = t.rows[r][c]
     if p != 1:
+        before = _vec(t.rows[r], t.rhs[r])
         t.rows[r] = [a / p for a in t.rows[r]]
         t.rhs[r] = t.rhs[r] / p
-        ops.append(f"F{r + 1} ← F{r + 1} / {texts.fmt_num(p)}")
+        ops.append(
+            RowOp(
+                label=f"{src} ← {src} / {texts.fmt_num(p)}",
+                target=src,
+                kind="scale",
+                operand_label=f"÷ {texts.fmt_num(p)}",
+                before=before,
+                operand=None,
+                after=_vec(t.rows[r], t.rhs[r]),
+            )
+        )
+    pivot_row = _vec(t.rows[r], t.rhs[r])
     for i in range(len(t.rows)):
         if i == r:
             continue
         k = t.rows[i][c]
         if k == 0:
             continue
+        before = _vec(t.rows[i], t.rhs[i])
         t.rows[i] = [a - k * b for a, b in zip(t.rows[i], t.rows[r])]
         t.rhs[i] = t.rhs[i] - k * t.rhs[r]
-        ops.append(texts.row_op(f"F{i + 1}", texts.fmt_num(abs(k)), k < 0, f"F{r + 1}"))
+        ops.append(
+            _eliminate_op(
+                f"F{i + 1}", texts.fmt_num(abs(k)), k < 0, src,
+                before, [v * abs(k) for v in pivot_row], _vec(t.rows[i], t.rhs[i]),
+            )
+        )
     kz = t.z_row[c]
     if not kz.is_zero():
+        before = _zvec(t.z_row, t.z_value)
+        size = abs_m(kz)
+        operand = [size * v.a for v in pivot_row]  # la fila pivote no tiene M
         t.z_row = [z - kz * a for z, a in zip(t.z_row, t.rows[r])]
         t.z_value = t.z_value - kz * t.rhs[r]
-        ops.append(texts.row_op("R0", texts.fmt_mvalue(abs_m(kz)), kz.is_negative(), f"F{r + 1}"))
+        ops.append(
+            _eliminate_op(
+                "R0", texts.fmt_mvalue(size), kz.is_negative(), src,
+                before, operand, _zvec(t.z_row, t.z_value),
+            )
+        )
     t.basis[r] = c
     return ops
 

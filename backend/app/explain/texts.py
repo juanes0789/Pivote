@@ -23,6 +23,9 @@ def fmt_mvalue(v: MValue) -> str:
         m_part = "M"
     elif v.b == -1:
         m_part = f"{MINUS}M"
+    elif v.b.denominator != 1:
+        sign = MINUS if v.b < 0 else ""
+        m_part = f"{sign}({fmt_fraction(abs(v.b))})M"
     else:
         m_part = f"{fmt_num(v.b)}M"
     if v.a == 0:

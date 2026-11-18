@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from app.analysis.result import Result
 from app.domain.numbers import MValue, fmt_fraction
 from app.domain.problem import ProblemIn
-from app.solvers.big_m import TableauStep
+from app.solvers.big_m import RowOp, TableauStep
 from app.standardize.standard_form import StandardForm
 
 
@@ -31,6 +31,16 @@ class RatioOut(BaseModel):
     note: str
 
 
+class RowOpOut(BaseModel):
+    label: str
+    target: str
+    kind: Literal["scale", "eliminate"]
+    operand_label: str
+    before: list[MValueOut]
+    operand: list[MValueOut] | None
+    after: list[MValueOut]
+
+
 class StepOut(BaseModel):
     index: int
     kind: Literal["initial", "iteration", "final"]
@@ -45,8 +55,8 @@ class StepOut(BaseModel):
     leaving_row: int | None
     leaving_reason: str | None
     pivot: str | None
-    operations: list[str]
-    prep_operations: list[str]
+    operations: list[RowOpOut]
+    prep_operations: list[RowOpOut]
     degenerate: bool
 
 
@@ -117,6 +127,18 @@ def _m(v: MValue) -> MValueOut:
     return MValueOut(**v.to_json())
 
 
+def _op(o: RowOp) -> RowOpOut:
+    return RowOpOut(
+        label=o.label,
+        target=o.target,
+        kind=o.kind,
+        operand_label=o.operand_label,
+        before=[_m(v) for v in o.before],
+        operand=None if o.operand is None else [_m(v) for v in o.operand],
+        after=[_m(v) for v in o.after],
+    )
+
+
 def step_out(sf: StandardForm, s: TableauStep) -> StepOut:
     return StepOut(
         index=s.index,
@@ -142,8 +164,8 @@ def step_out(sf: StandardForm, s: TableauStep) -> StepOut:
         leaving_row=s.leaving_row,
         leaving_reason=s.leaving_reason,
         pivot=None if s.pivot is None else fmt_fraction(s.pivot),
-        operations=s.operations,
-        prep_operations=s.prep_operations,
+        operations=[_op(o) for o in s.operations],
+        prep_operations=[_op(o) for o in s.prep_operations],
         degenerate=s.degenerate,
     )
 

@@ -148,6 +148,26 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** RowOpOut */
+        RowOpOut: {
+            /** Label */
+            label: string;
+            /** Target */
+            target: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "scale" | "eliminate";
+            /** Operand Label */
+            operand_label: string;
+            /** Before */
+            before: components["schemas"]["MValueOut"][];
+            /** Operand */
+            operand: components["schemas"]["MValueOut"][] | null;
+            /** After */
+            after: components["schemas"]["MValueOut"][];
+        };
         /** SolutionOut */
         SolutionOut: {
             /** Variables */
@@ -236,9 +256,9 @@ export interface components {
             /** Pivot */
             pivot: string | null;
             /** Operations */
-            operations: string[];
+            operations: components["schemas"]["RowOpOut"][];
             /** Prep Operations */
-            prep_operations: string[];
+            prep_operations: components["schemas"]["RowOpOut"][];
             /** Degenerate */
             degenerate: boolean;
         };
