@@ -51,3 +51,20 @@ export function solve(req: SolveRequest): Promise<SolveResponse> {
 export function getExamples(): Promise<ExampleOut[]> {
   return request<ExampleOut[]>("/api/v1/examples");
 }
+
+/** PDF del paso a paso (el backend arma el documento con Typst). */
+export async function downloadPdf(req: SolveRequest): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/api/v1/report/pdf`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+    });
+  } catch {
+    throw new ApiNetworkError();
+  }
+  if (res.status === 422) throw new ApiValidationError(((await res.json()) as { errors: FieldError[] }).errors);
+  if (!res.ok) throw new ApiNetworkError();
+  return res.blob();
+}

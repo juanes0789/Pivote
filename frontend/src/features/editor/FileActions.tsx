@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { ApiValidationError, downloadPdf } from "../../api/client";
 import { parseProblemFile, serializeProblem } from "../../lib/problemFile";
 import { useProblem } from "../../store/problem";
 
@@ -17,6 +18,29 @@ export function FileActions() {
     a.download = "pivote-problema.json";
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdf = async () => {
+    const { problem, method } = useProblem.getState();
+    setPdfBusy(true);
+    try {
+      const blob = await downloadPdf({ problem, method, mode: "steps" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pivote-solucion.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+      setError(null);
+    } catch (e) {
+      if (e instanceof ApiValidationError) {
+        useProblem.getState().setFieldErrors(e.errors);
+        setError("No se pudo generar el PDF: revisa los campos marcados en rojo.");
+      } else setError((e as Error).message);
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   const open = async (file: File | undefined) => {
@@ -38,6 +62,15 @@ export function FileActions() {
         </button>
         <button type="button" className={button} onClick={save}>
           Guardar
+        </button>
+        <button
+          type="button"
+          className={button}
+          onClick={pdf}
+          disabled={pdfBusy}
+          title="Descargar el paso a paso en PDF"
+        >
+          {pdfBusy ? "Generando…" : "PDF"}
         </button>
         <input
           ref={input}
