@@ -68,3 +68,7 @@ export async function downloadPdf(req: SolveRequest): Promise<Blob> {
   if (!res.ok) throw new ApiNetworkError();
   return res.blob();
 }
+
+export function getHealth(): Promise<{ status: string }> {
+  return request<{ status: string }>("/api/v1/health");
+}

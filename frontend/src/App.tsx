@@ -1,5 +1,6 @@
 import { Editor } from "./features/editor/Editor";
 import { FileActions } from "./features/editor/FileActions";
+import { ServerStatus } from "./features/editor/ServerStatus";
 import { EditorStrip } from "./features/editor/EditorStrip";
 import { Results } from "./features/results/Results";
 import { useProblem } from "./store/problem";
@@ -16,6 +17,7 @@ export default function App() {
           </p>
           <FileActions />
         </header>
+        <ServerStatus />
         {editorOpen ? <Editor /> : <EditorStrip />}
         {result && !editorOpen && <Results />}
       </main>

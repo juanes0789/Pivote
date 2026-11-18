@@ -1,0 +1,13 @@
+# Plan B para la sustentación: todo local con un comando.
+#   docker compose up --build   →   http://localhost:8080
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped

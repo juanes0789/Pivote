@@ -1,0 +1,12 @@
+# Backend en Render (Blueprint). En el panel: New → Blueprint → este repositorio.
+services:
+  - type: web
+    name: pivote-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PIVOTE_CORS_ORIGINS
+        sync: false # la URL del frontend en Vercel, ej. https://pivote.vercel.app
