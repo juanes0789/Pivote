@@ -61,3 +61,39 @@ def fmt_constraint(coefs: list[Fraction], names: list[str], relation: str, rhs: 
 
 def fmt_point(values: list[Fraction]) -> str:
     return ", ".join(fmt_num(v) for v in values)
+
+
+# --- Justificaciones del simplex -------------------------------------------------
+
+RATIO_INELIGIBLE = "coeficiente ≤ 0: no limita"
+
+
+def entering_reason(name: str, value: MValue) -> str:
+    return f"Entra {name}: su evaluador, {fmt_mvalue(value)}, es el más negativo del renglón 0."
+
+
+def leaving_reason(name: str, rhs: Fraction, coef: Fraction, ratio: Fraction, tied_with: list[str]) -> str:
+    text = f"Sale {name}: tiene la menor razón, {fmt_num(rhs)} ÷ {fmt_num(coef)} = {fmt_num(ratio)}."
+    if tied_with:
+        text += (
+            f" Hay empate con {', '.join(tied_with)}: se elige la variable de menor índice "
+            "y la siguiente solución será degenerada (una básica queda en 0)."
+        )
+    return text
+
+
+def unbounded_reason(name: str) -> str:
+    return (
+        f"Ninguna fila tiene coeficiente positivo en la columna de {name}: "
+        f"{name} puede crecer sin límite y Z también."
+    )
+
+
+def _coef_label(text: str) -> str:
+    return text if text == "M" else f"({text})"
+
+
+def row_op(target: str, coef_text: str, negative: bool, source: str) -> str:
+    """F1 ← F1 − (2)·F3  /  R0 ← R0 + (80)·F2  /  R0 ← R0 − M·F1."""
+    sign = "+" if negative else MINUS
+    return f"{target} ← {target} {sign} {_coef_label(coef_text)}·{source}"
