@@ -15,18 +15,29 @@ export function Tableau({
   columns,
   marks = true,
   minimize = false,
+  stage = 4,
+  ratioNotes = false,
 }: {
   step: StepOut;
   columns: string[];
   marks?: boolean;
   /** En Min se maximiza −Z: el renglón 0 es el de −Z. */
   minimize?: boolean;
+  /**
+   * Cuántas marcas se ven (la landing las revela una a una): 0 ninguna, 1 columna que entra,
+   * 2 + razones, 3 + fila que sale, 4 + pivote encerrado.
+   */
+  stage?: 0 | 1 | 2 | 3 | 4;
+  /** Muestra como texto, y no solo al pasar el mouse, por qué una fila no entra en la razón. */
+  ratioNotes?: boolean;
 }) {
   const zLabel = minimize ? "−Z" : "Z";
   const mode = useProblem((s) => s.numMode);
-  const enter = marks ? step.entering : null;
-  const leave = marks ? step.leaving_row : null;
-  const showRatios = marks && step.ratios !== null;
+  const shown = marks ? stage : 0;
+  const enter = shown >= 1 ? step.entering : null;
+  const showRatios = shown >= 2 && step.ratios !== null;
+  const leave = shown >= 3 ? step.leaving_row : null;
+  const showPivot = shown >= 4;
   const lastRow = step.rows.length - 1;
   const minRatio = step.ratios?.find((r) => r.row === step.leaving_row)?.value ?? null;
 
@@ -126,10 +137,13 @@ export function Tableau({
                   0
                 </td>
                 {row.map((v, j) => {
-                  const isPivot = isLeave && j === enter;
+                  // data-pivot deja ubicar la celda del pivote (la landing hace zoom hacia ella).
+                  const isPivotCell = i === step.leaving_row && j === step.entering;
+                  const isPivot = isPivotCell && showPivot;
                   return (
                     <td
                       key={j}
+                      data-pivot={isPivotCell ? "" : undefined}
                       className={`${cell} border-b border-line`}
                       style={merge(rowStyle(i, "middle"), j === enter ? colStyle(i) : {})}
                     >
@@ -153,6 +167,9 @@ export function Tableau({
                     title={ratio?.eligible ? undefined : ratio?.note}
                   >
                     {ratio?.eligible && ratio.value !== null ? fmtFrac(ratio.value, mode) : "—"}
+                    {ratioNotes && ratio && !ratio.eligible && ratio.note && (
+                      <span className="block font-hand text-sm font-normal text-soft">{ratio.note}</span>
+                    )}
                   </td>
                 )}
                 {showRatios && (
