@@ -27,11 +27,12 @@ export function usePrefersReducedMotion(): boolean {
 
 /**
  * Fija la sección mientras se baja `length` (p. ej. "250%" de la altura de la ventana) y devuelve
- * el progreso dentro de ella, de 0 a 1, suavizado. Sin `enabled` devuelve 1 (escena completa).
+ * el progreso dentro de ella, de 0 a 1, suavizado. Con `pin: false` la sección no se fija: el progreso
+ * va de 0 (su borde superior entra por abajo) a 1 (llega al tercio superior). Sin `enabled` devuelve 1.
  */
 export function useScrollProgress(
   ref: RefObject<HTMLElement | null>,
-  { length, enabled }: { length: string; enabled: boolean },
+  { length = "100%", enabled, pin = true }: { length?: string; enabled: boolean; pin?: boolean },
 ): number {
   const [progress, setProgress] = useState(0);
 
@@ -49,9 +50,9 @@ export function useScrollProgress(
       });
     const st = ScrollTrigger.create({
       trigger: el,
-      start: "top top",
-      end: `+=${length}`,
-      pin: true,
+      start: pin ? "top top" : "top 85%",
+      end: pin ? `+=${length}` : "top 30%",
+      pin,
       onUpdate: (self) => follow(self.progress, 0.35),
       // Al recargar a mitad de la escena, o al recalcular posiciones, se salta directo al estado correcto.
       onRefresh: (self) => follow(self.progress, 0),
@@ -61,7 +62,42 @@ export function useScrollProgress(
       gsap.killTweensOf(proxy);
       st.kill();
     };
-  }, [ref, length, enabled]);
+  }, [ref, length, enabled, pin]);
 
   return enabled ? progress : 1;
+}
+
+/**
+ * Parallax: cada elemento con data-speed sube más rápido o más lento que el scroll
+ * (0.2 la cuadrícula, 0.5 el contenido, 1 las notas a mano), dentro de su sección.
+ */
+export function useParallax(root: RefObject<HTMLElement | null>, enabled: boolean): void {
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!enabled || !el) return;
+    const ctx = gsap.context(() => {
+      el.querySelectorAll<HTMLElement>("[data-speed]").forEach((layer) => {
+        const speed = Number(layer.dataset.speed);
+        gsap.to(layer, {
+          yPercent: -speed * 30,
+          ease: "none",
+          scrollTrigger: { trigger: layer.closest("section") ?? layer, start: "top bottom", end: "bottom top", scrub: true },
+        });
+      });
+    }, el);
+    // Las fuentes (Kalam) cambian la altura de las escenas: hay que recalcular dónde empieza cada una.
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    let timer = 0;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, 150);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(timer);
+      ctx.revert();
+    };
+  }, [root, enabled]);
 }

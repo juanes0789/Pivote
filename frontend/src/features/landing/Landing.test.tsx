@@ -17,6 +17,25 @@ describe("Landing estática", () => {
     expect(html).toContain("R0 ← R0 + (80)·F2");
     expect(html).toContain("(0, 30) · Z = 2400");
   });
+  it("forma estándar", () => {
+    expect(html).toContain("+ S₁");
+    expect(html).toContain("Pivote también hace Min → Max(−Z), excesos, artificiales y lados derechos negativos.");
+  });
+  it("iteración 2", () => {
+    expect(html).toContain("Entra X1: su evaluador, −70/3, es el más negativo del renglón 0.");
+    expect(html).toContain("coeficiente ≤ 0: no limita");
+    expect(html).toContain("(42, 16) · Z = 3380");
+  });
+  it("óptimo", () => {
+    expect(html).toContain("X₁ = 42 · X₂ = 16");
+    expect(html).toContain("En el renglón 0 ya no hay evaluadores negativos: la solución es óptima.");
+    expect(html).toContain("aumenta Z en 22");
+  });
+  it("lo que hace Pivote, con fragmentos reales", () => {
+    expect(html).toContain("−7M + 4");
+    expect(html).toContain("La solución no está acotada");
+    expect(html).toContain("Hay soluciones óptimas múltiples");
+  });
   it("llamado a usar Pivote", () => {
     expect(html).toContain("Tu problema, paso a paso.");
     expect(html).toContain("o prueba los 7 problemas del enunciado");
