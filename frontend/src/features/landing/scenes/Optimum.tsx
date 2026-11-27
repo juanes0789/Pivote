@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { GraphPanel } from "../../results/GraphPanel";
 import { landing } from "../data";
-import { usePrefersReducedMotion, useScrollProgress } from "../motion";
+import { useIsWide, usePrefersReducedMotion, useScrollProgress } from "../motion";
 import { optimumScript } from "../script";
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -11,7 +11,9 @@ const SWEEP_END = 0.7; // la recta de Z termina de barrer la región aquí; lueg
 export function Optimum() {
   const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const progress = useScrollProgress(ref, { length: "150%", enabled: !reduced });
+  // En pantallas angostas la escena es más alta que la ventana: se barre al pasar, sin fijarla.
+  const wide = useIsWide();
+  const progress = useScrollProgress(ref, { length: "150%", enabled: !reduced, pin: wide });
   const o = optimumScript(landing.solve);
   const sweep = clamp(progress / SWEEP_END);
   const eased = 1 - (1 - sweep) ** 2;
@@ -23,7 +25,7 @@ export function Optimum() {
       ref={ref}
       data-scene="optimum"
       className={`relative overflow-hidden border-t border-dashed border-frame bg-board px-6 py-10 sm:px-12 ${
-        reduced ? "" : "lg:h-[100svh]"
+        !reduced && wide ? "h-[100svh]" : ""
       }`}
     >
       <h2 className="text-3xl font-bold tracking-[-0.015em]">El óptimo</h2>
