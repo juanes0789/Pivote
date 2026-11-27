@@ -10,6 +10,7 @@ import { useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 
 gsap.registerPlugin(ScrollTrigger);
 
 const QUERY = "(prefers-reduced-motion: reduce)";
+const SCROLL_KEY = "pivote-landing-scroll";
 const media = () => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(QUERY) : null);
 
 /** true si la persona pidió menos movimiento (o si no hay navegador, como en las pruebas). */
@@ -87,7 +88,15 @@ export function useParallax(root: RefObject<HTMLElement | null>, enabled: boolea
     }, el);
     // Las fuentes (Kalam) cambian la altura de las escenas: hay que recalcular dónde empieza cada una.
     const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh);
+    // Al recargar, el navegador intenta volver a la posición antes de que la landing exista (se carga
+    // aparte) y termina arriba. Se guarda la posición y se restaura cuando las escenas ya están medidas.
+    const saved = Number(sessionStorage.getItem(SCROLL_KEY) ?? 0);
+    const save = () => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    window.addEventListener("pagehide", save);
+    document.fonts?.ready.then(() => {
+      refresh();
+      if (saved > 0 && window.scrollY === 0) window.scrollTo(0, saved);
+    });
     let timer = 0;
     const onResize = () => {
       window.clearTimeout(timer);
@@ -96,6 +105,8 @@ export function useParallax(root: RefObject<HTMLElement | null>, enabled: boolea
     window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("pagehide", save);
+      save(); // al ir a /app y volver, se regresa al mismo punto
       window.clearTimeout(timer);
       ctx.revert();
     };
