@@ -1,0 +1,1255 @@
+{
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "50",
+      "80"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "2",
+          "1"
+        ],
+        "relation": "<=",
+        "rhs": "100"
+      },
+      {
+        "coefficients": [
+          "1",
+          "3"
+        ],
+        "relation": "<=",
+        "rhs": "90"
+      },
+      {
+        "coefficients": [
+          "0",
+          "1"
+        ],
+        "relation": "<=",
+        "rhs": "40"
+      }
+    ]
+  },
+  "solve": {
+    "method": "big_m",
+    "status": "optimal",
+    "multiple": false,
+    "degenerate": false,
+    "message": "Solución óptima única: Z = 3380.",
+    "standard_form": {
+      "columns": [
+        {
+          "name": "X1",
+          "kind": "decision",
+          "constraint": null
+        },
+        {
+          "name": "X2",
+          "kind": "decision",
+          "constraint": null
+        },
+        {
+          "name": "S1",
+          "kind": "slack",
+          "constraint": 0
+        },
+        {
+          "name": "S2",
+          "kind": "slack",
+          "constraint": 1
+        },
+        {
+          "name": "S3",
+          "kind": "slack",
+          "constraint": 2
+        }
+      ],
+      "notes": [
+        "Restricción 1 (≤): se suma la holgura S1.",
+        "Restricción 2 (≤): se suma la holgura S2.",
+        "Restricción 3 (≤): se suma la holgura S3."
+      ],
+      "minimize": false
+    },
+    "steps": [
+      {
+        "index": 0,
+        "kind": "initial",
+        "basis": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "rows": [
+          [
+            "2",
+            "1",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "3",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0",
+            "0",
+            "1"
+          ]
+        ],
+        "rhs": [
+          "100",
+          "90",
+          "40"
+        ],
+        "z_row": [
+          {
+            "a": "-50",
+            "b": "0"
+          },
+          {
+            "a": "-80",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          }
+        ],
+        "z_value": {
+          "a": "0",
+          "b": "0"
+        },
+        "entering": 1,
+        "entering_reason": "Entra X2: su evaluador, −80, es el más negativo del renglón 0.",
+        "ratios": [
+          {
+            "row": 0,
+            "value": "100",
+            "eligible": true,
+            "note": ""
+          },
+          {
+            "row": 1,
+            "value": "30",
+            "eligible": true,
+            "note": ""
+          },
+          {
+            "row": 2,
+            "value": "40",
+            "eligible": true,
+            "note": ""
+          }
+        ],
+        "leaving_row": 1,
+        "leaving_reason": "Sale S2: tiene la menor razón, 90 ÷ 3 = 30.",
+        "pivot": "3",
+        "operations": [
+          {
+            "label": "F2 ← F2 / 3",
+            "target": "F2",
+            "kind": "scale",
+            "operand_label": "÷ 3",
+            "before": [
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "90",
+                "b": "0"
+              }
+            ],
+            "operand": null,
+            "after": [
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "30",
+                "b": "0"
+              }
+            ]
+          },
+          {
+            "label": "F1 ← F1 − (1)·F2",
+            "target": "F1",
+            "kind": "eliminate",
+            "operand_label": "− (1)·F2",
+            "before": [
+              {
+                "a": "2",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "100",
+                "b": "0"
+              }
+            ],
+            "operand": [
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "30",
+                "b": "0"
+              }
+            ],
+            "after": [
+              {
+                "a": "5/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "-1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "70",
+                "b": "0"
+              }
+            ]
+          },
+          {
+            "label": "F3 ← F3 − (1)·F2",
+            "target": "F3",
+            "kind": "eliminate",
+            "operand_label": "− (1)·F2",
+            "before": [
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "40",
+                "b": "0"
+              }
+            ],
+            "operand": [
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "30",
+                "b": "0"
+              }
+            ],
+            "after": [
+              {
+                "a": "-1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "-1/3",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "10",
+                "b": "0"
+              }
+            ]
+          },
+          {
+            "label": "R0 ← R0 + (80)·F2",
+            "target": "R0",
+            "kind": "eliminate",
+            "operand_label": "+ (80)·F2",
+            "before": [
+              {
+                "a": "-50",
+                "b": "0"
+              },
+              {
+                "a": "-80",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              }
+            ],
+            "operand": [
+              {
+                "a": "80/3",
+                "b": "0"
+              },
+              {
+                "a": "80",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "80/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "2400",
+                "b": "0"
+              }
+            ],
+            "after": [
+              {
+                "a": "-70/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "80/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "2400",
+                "b": "0"
+              }
+            ]
+          }
+        ],
+        "prep_operations": [],
+        "degenerate": false
+      },
+      {
+        "index": 1,
+        "kind": "iteration",
+        "basis": [
+          "S1",
+          "X2",
+          "S3"
+        ],
+        "rows": [
+          [
+            "5/3",
+            "0",
+            "1",
+            "-1/3",
+            "0"
+          ],
+          [
+            "1/3",
+            "1",
+            "0",
+            "1/3",
+            "0"
+          ],
+          [
+            "-1/3",
+            "0",
+            "0",
+            "-1/3",
+            "1"
+          ]
+        ],
+        "rhs": [
+          "70",
+          "30",
+          "10"
+        ],
+        "z_row": [
+          {
+            "a": "-70/3",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          },
+          {
+            "a": "80/3",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          }
+        ],
+        "z_value": {
+          "a": "2400",
+          "b": "0"
+        },
+        "entering": 0,
+        "entering_reason": "Entra X1: su evaluador, −70/3, es el más negativo del renglón 0.",
+        "ratios": [
+          {
+            "row": 0,
+            "value": "42",
+            "eligible": true,
+            "note": ""
+          },
+          {
+            "row": 1,
+            "value": "90",
+            "eligible": true,
+            "note": ""
+          },
+          {
+            "row": 2,
+            "value": null,
+            "eligible": false,
+            "note": "coeficiente ≤ 0: no limita"
+          }
+        ],
+        "leaving_row": 0,
+        "leaving_reason": "Sale S1: tiene la menor razón, 70 ÷ 5/3 = 42.",
+        "pivot": "5/3",
+        "operations": [
+          {
+            "label": "F1 ← F1 / 5/3",
+            "target": "F1",
+            "kind": "scale",
+            "operand_label": "÷ 5/3",
+            "before": [
+              {
+                "a": "5/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "-1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "70",
+                "b": "0"
+              }
+            ],
+            "operand": null,
+            "after": [
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "3/5",
+                "b": "0"
+              },
+              {
+                "a": "-1/5",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "42",
+                "b": "0"
+              }
+            ]
+          },
+          {
+            "label": "F2 ← F2 − (1/3)·F1",
+            "target": "F2",
+            "kind": "eliminate",
+            "operand_label": "− (1/3)·F1",
+            "before": [
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "30",
+                "b": "0"
+              }
+            ],
+            "operand": [
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1/5",
+                "b": "0"
+              },
+              {
+                "a": "-1/15",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "14",
+                "b": "0"
+              }
+            ],
+            "after": [
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "-1/5",
+                "b": "0"
+              },
+              {
+                "a": "2/5",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "16",
+                "b": "0"
+              }
+            ]
+          },
+          {
+            "label": "F3 ← F3 + (1/3)·F1",
+            "target": "F3",
+            "kind": "eliminate",
+            "operand_label": "+ (1/3)·F1",
+            "before": [
+              {
+                "a": "-1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "-1/3",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "10",
+                "b": "0"
+              }
+            ],
+            "operand": [
+              {
+                "a": "1/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1/5",
+                "b": "0"
+              },
+              {
+                "a": "-1/15",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "14",
+                "b": "0"
+              }
+            ],
+            "after": [
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "1/5",
+                "b": "0"
+              },
+              {
+                "a": "-2/5",
+                "b": "0"
+              },
+              {
+                "a": "1",
+                "b": "0"
+              },
+              {
+                "a": "24",
+                "b": "0"
+              }
+            ]
+          },
+          {
+            "label": "R0 ← R0 + (70/3)·F1",
+            "target": "R0",
+            "kind": "eliminate",
+            "operand_label": "+ (70/3)·F1",
+            "before": [
+              {
+                "a": "-70/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "80/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "2400",
+                "b": "0"
+              }
+            ],
+            "operand": [
+              {
+                "a": "70/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "14",
+                "b": "0"
+              },
+              {
+                "a": "-14/3",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "980",
+                "b": "0"
+              }
+            ],
+            "after": [
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "14",
+                "b": "0"
+              },
+              {
+                "a": "22",
+                "b": "0"
+              },
+              {
+                "a": "0",
+                "b": "0"
+              },
+              {
+                "a": "3380",
+                "b": "0"
+              }
+            ]
+          }
+        ],
+        "prep_operations": [],
+        "degenerate": false
+      },
+      {
+        "index": 2,
+        "kind": "final",
+        "basis": [
+          "X1",
+          "X2",
+          "S3"
+        ],
+        "rows": [
+          [
+            "1",
+            "0",
+            "3/5",
+            "-1/5",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "-1/5",
+            "2/5",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1/5",
+            "-2/5",
+            "1"
+          ]
+        ],
+        "rhs": [
+          "42",
+          "16",
+          "24"
+        ],
+        "z_row": [
+          {
+            "a": "0",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          },
+          {
+            "a": "14",
+            "b": "0"
+          },
+          {
+            "a": "22",
+            "b": "0"
+          },
+          {
+            "a": "0",
+            "b": "0"
+          }
+        ],
+        "z_value": {
+          "a": "3380",
+          "b": "0"
+        },
+        "entering": null,
+        "entering_reason": null,
+        "ratios": null,
+        "leaving_row": null,
+        "leaving_reason": null,
+        "pivot": null,
+        "operations": [],
+        "prep_operations": [],
+        "degenerate": false
+      }
+    ],
+    "alternative_steps": null,
+    "solution": {
+      "variables": [
+        {
+          "name": "X1",
+          "value": "42"
+        },
+        {
+          "name": "X2",
+          "value": "16"
+        }
+      ],
+      "z": "3380",
+      "constraints": [
+        {
+          "index": 0,
+          "variable": "S1",
+          "kind": "holgura",
+          "value": "0",
+          "active": true
+        },
+        {
+          "index": 1,
+          "variable": "S2",
+          "kind": "holgura",
+          "value": "0",
+          "active": true
+        },
+        {
+          "index": 2,
+          "variable": "S3",
+          "kind": "holgura",
+          "value": "24",
+          "active": false
+        }
+      ],
+      "alternative": null
+    },
+    "iterations": 2,
+    "graph": {
+      "xmax": "113",
+      "ymax": "50",
+      "lines": [
+        {
+          "index": 0,
+          "label": "R1: 2X₁ + X₂ = 100",
+          "a1": "2",
+          "a2": "1",
+          "b": "100",
+          "relation": "<=",
+          "p1": [
+            "25",
+            "50"
+          ],
+          "p2": [
+            "50",
+            "0"
+          ],
+          "redundant": false
+        },
+        {
+          "index": 1,
+          "label": "R2: X₁ + 3X₂ = 90",
+          "a1": "1",
+          "a2": "3",
+          "b": "90",
+          "relation": "<=",
+          "p1": [
+            "0",
+            "30"
+          ],
+          "p2": [
+            "90",
+            "0"
+          ],
+          "redundant": false
+        },
+        {
+          "index": 2,
+          "label": "R3: X₂ = 40",
+          "a1": "0",
+          "a2": "1",
+          "b": "40",
+          "relation": "<=",
+          "p1": [
+            "0",
+            "40"
+          ],
+          "p2": [
+            "113",
+            "40"
+          ],
+          "redundant": true
+        }
+      ],
+      "region": "bounded",
+      "polygon": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "50",
+          "0"
+        ],
+        [
+          "42",
+          "16"
+        ],
+        [
+          "0",
+          "30"
+        ]
+      ],
+      "vertices": [
+        {
+          "label": "O",
+          "x": "0",
+          "y": "0",
+          "z": "0",
+          "optimal": false
+        },
+        {
+          "label": "A",
+          "x": "50",
+          "y": "0",
+          "z": "2500",
+          "optimal": false
+        },
+        {
+          "label": "B",
+          "x": "42",
+          "y": "16",
+          "z": "3380",
+          "optimal": true
+        },
+        {
+          "label": "C",
+          "x": "0",
+          "y": "30",
+          "z": "2400",
+          "optimal": false
+        }
+      ],
+      "z_line": [
+        [
+          "0",
+          "169/4"
+        ],
+        [
+          "338/5",
+          "0"
+        ]
+      ],
+      "optimal_segment": null,
+      "path": [
+        {
+          "step": 0,
+          "x": "0",
+          "y": "0",
+          "feasible": true
+        },
+        {
+          "step": 1,
+          "x": "0",
+          "y": "30",
+          "feasible": true
+        },
+        {
+          "step": 2,
+          "x": "42",
+          "y": "16",
+          "feasible": true
+        }
+      ],
+      "c": [
+        "50",
+        "80"
+      ],
+      "sense": "max"
+    },
+    "graph_notice": null,
+    "sensitivity": {
+      "constraints": [
+        {
+          "index": 0,
+          "shadow_price": "14",
+          "rhs": "100",
+          "rhs_range": {
+            "low": "30",
+            "high": "180"
+          },
+          "active": true,
+          "interpretation": "Cada unidad adicional en el lado derecho de la restricción 1 aumenta Z en 14, mientras el lado derecho esté entre 30 y 180."
+        },
+        {
+          "index": 1,
+          "shadow_price": "22",
+          "rhs": "90",
+          "rhs_range": {
+            "low": "50",
+            "high": "150"
+          },
+          "active": true,
+          "interpretation": "Cada unidad adicional en el lado derecho de la restricción 2 aumenta Z en 22, mientras el lado derecho esté entre 50 y 150."
+        },
+        {
+          "index": 2,
+          "shadow_price": "0",
+          "rhs": "40",
+          "rhs_range": {
+            "low": "16",
+            "high": null
+          },
+          "active": false,
+          "interpretation": "La restricción 3 es no activa: tiene holgura de 24, así que una unidad más no cambia Z (precio sombra 0). La base sigue siendo factible mientras el lado derecho sea mayor o igual a 16."
+        }
+      ],
+      "variables": [
+        {
+          "name": "X1",
+          "value": "42",
+          "basic": true,
+          "reduced_cost": "0",
+          "cost": "50",
+          "cost_range": {
+            "low": "80/3",
+            "high": "160"
+          },
+          "interpretation": "X1 está en la base (vale 42). La solución óptima no cambia mientras su coeficiente esté entre 80/3 y 160; Z sí cambia con él."
+        },
+        {
+          "name": "X2",
+          "value": "16",
+          "basic": true,
+          "reduced_cost": "0",
+          "cost": "80",
+          "cost_range": {
+            "low": "25",
+            "high": "150"
+          },
+          "interpretation": "X2 está en la base (vale 16). La solución óptima no cambia mientras su coeficiente esté entre 25 y 150; Z sí cambia con él."
+        }
+      ],
+      "notes": []
+    },
+    "revised_steps": null,
+    "comparison": null
+  },
+  "showcase": {
+    "bigM": {
+      "example": "Minimización con artificiales",
+      "column": "X1",
+      "value": {
+        "a": "4",
+        "b": "-7"
+      }
+    },
+    "revisedBInv": [
+      [
+        "1",
+        "-1/3",
+        "0"
+      ],
+      [
+        "0",
+        "1/3",
+        "0"
+      ],
+      [
+        "0",
+        "-1/3",
+        "1"
+      ]
+    ],
+    "comparison": "Ambos métodos recorren las mismas bases (2 iteraciones). Gran M actualiza todo el tablero en cada iteración (24 números); el revisado solo actualiza B⁻¹ y calcula lo necesario: B⁻¹b, CB·B⁻¹ y los evaluadores (17 números).",
+    "cases": [
+      {
+        "kind": "infeasible",
+        "example": "Problema infactible",
+        "message": "El problema no tiene solución factible: la artificial R2 quedó en 3 > 0. Ningún punto cumple la restricción 2 junto con las demás."
+      },
+      {
+        "kind": "unbounded",
+        "example": "Problema no acotado",
+        "message": "La solución no está acotada: ninguna fila tiene coeficiente positivo en la columna de X2: X2 puede crecer sin límite y con ella Z puede crecer sin límite."
+      },
+      {
+        "kind": "multiple",
+        "example": "Óptimos múltiples",
+        "message": "Hay soluciones óptimas múltiples: Z = 10 en todo el segmento entre (0, 5/2) y (3, 1)."
+      },
+      {
+        "kind": "degenerate",
+        "example": "Degeneración",
+        "message": "Solución óptima única: Z = 18. Solución degenerada: hay una variable básica en 0 (X1)."
+      }
+    ]
+  }
+}
