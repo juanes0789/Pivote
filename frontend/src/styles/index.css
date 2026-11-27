@@ -33,3 +33,14 @@ table.num {
     linear-gradient(90deg, #eceef0 1px, transparent 1px);
   background-size: 28px 28px;
 }
+
+/* En la escena fijada de la landing el tablero es el protagonista: más grande en pantallas anchas. */
+@media (min-width: 1024px) {
+  .tableau-lg table {
+    font-size: clamp(15px, 1.35vw, 20px);
+  }
+  .tableau-lg th,
+  .tableau-lg td {
+    padding: 0.45em 0.8em;
+  }
+}
