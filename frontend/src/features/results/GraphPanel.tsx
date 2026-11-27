@@ -1,6 +1,7 @@
 import type { components } from "../../api/schema";
 import { fmtFrac, subText } from "../../lib/format";
 import { expr } from "../../lib/problemText";
+import { isoLine, partialPath, toNumber as num } from "../../lib/graphMotion";
 import { niceTicks } from "../../lib/ticks";
 import { useProblem } from "../../store/problem";
 
@@ -14,20 +15,24 @@ const BLUE = "#1F4FD1";
 const GREEN = "#138A4A";
 const RED = "#D23A2E";
 
-const num = (s: string) => {
-  const [n, d] = s.split("/");
-  return Number(n) / (d === undefined ? 1 : Number(d));
-};
-
 /** Método gráfico: región factible, restricciones, vértices, recta de Z y recorrido del simplex. */
 export function GraphPanel({
   graph,
   upToStep,
   compact = false,
+  showOptimum = true,
+  zLevel,
+  segmentProgress,
 }: {
   graph: Graph;
   upToStep?: number;
   compact?: boolean;
+  /** false: no marca el óptimo ni dibuja su recta de Z (la landing no revela la respuesta antes de tiempo). */
+  showOptimum?: boolean;
+  /** Dibuja la recta de isoutilidad c·x = zLevel en lugar de la del óptimo (para barrerla con el scroll). */
+  zLevel?: number;
+  /** Con upToStep: fracción (0..1) del último salto del recorrido ya hecha. */
+  segmentProgress?: number;
 }) {
   const mode = useProblem((s) => s.numMode);
   const xmax = num(graph.xmax);
@@ -40,6 +45,21 @@ export function GraphPanel({
   const minor = (ts: number[]) => ts.slice(0, -1).map((t, i) => (t + ts[i + 1]) / 2);
   const path = graph.path.filter((pt) => upToStep === undefined || pt.step <= upToStep);
   const current = path[path.length - 1];
+  // Puntos del recorrido que se dibujan; con segmentProgress el último va a medio camino.
+  const drawn =
+    segmentProgress !== undefined && upToStep !== undefined
+      ? partialPath(graph.path, upToStep, segmentProgress).map((p, i) => ({
+          ...p,
+          feasible: path[Math.min(i, path.length - 1)].feasible,
+        }))
+      : path.map((pt) => ({ x: num(pt.x), y: num(pt.y), feasible: pt.feasible }));
+  const isOptimal = (v: { optimal: boolean }) => showOptimum && v.optimal;
+  const zSegment =
+    zLevel !== undefined
+      ? isoLine([num(graph.c[0]), num(graph.c[1])], zLevel, xmax, ymax)?.map((p) => p.map(String))
+      : showOptimum
+        ? graph.z_line
+        : null;
   const onBox = (q: string[]) => Math.abs(num(q[0]) - xmax) < 1e-9 || Math.abs(num(q[1]) - ymax) < 1e-9;
   const fmt = (s: string) => fmtFrac(s, mode);
 
@@ -129,12 +149,12 @@ export function GraphPanel({
           );
         })}
 
-        {graph.z_line && (
+        {zSegment && (
           <g>
-            <line {...lineProps(P(graph.z_line[0]), P(graph.z_line[1]))} stroke={RED} strokeWidth={2.6} />
+            <line {...lineProps(P(zSegment[0]), P(zSegment[1]))} stroke={RED} strokeWidth={2.6} />
           </g>
         )}
-        {graph.optimal_segment && (
+        {showOptimum && graph.optimal_segment && (
           <line
             {...lineProps(P(graph.optimal_segment[0]), P(graph.optimal_segment[1]))}
             stroke={RED}
@@ -144,9 +164,9 @@ export function GraphPanel({
           />
         )}
 
-        {path.length > 1 && (
+        {drawn.length > 1 && (
           <polyline
-            points={path.map((pt) => [X(num(pt.x)), Y(num(pt.y))].join(",")).join(" ")}
+            points={drawn.map((pt) => [X(pt.x), Y(pt.y)].join(",")).join(" ")}
             fill="none"
             stroke={GREEN}
             strokeWidth={3}
@@ -184,24 +204,24 @@ export function GraphPanel({
               <circle
                 cx={x}
                 cy={y}
-                r={v.optimal ? 6 : 4.5}
-                fill={v.optimal ? RED : INK}
+                r={isOptimal(v) ? 6 : 4.5}
+                fill={isOptimal(v) ? RED : INK}
                 stroke="#fff"
-                strokeWidth={v.optimal ? 2 : 0}
+                strokeWidth={isOptimal(v) ? 2 : 0}
               />
-              <text x={x + 7} y={y - 7} fontSize={12} fontWeight={700} fill={v.optimal ? RED : INK}>
+              <text x={x + 7} y={y - 7} fontSize={12} fontWeight={700} fill={isOptimal(v) ? RED : INK}>
                 {v.label}
               </text>
             </g>
           );
         })}
 
-        {path.map((pt) => (
+        {drawn.map((pt, i) => (
           <circle
-            key={pt.step}
-            cx={X(num(pt.x))}
-            cy={Y(num(pt.y))}
-            r={pt === current ? 5.5 : 3.5}
+            key={i}
+            cx={X(pt.x)}
+            cy={Y(pt.y)}
+            r={i === drawn.length - 1 ? 5.5 : 3.5}
             fill={pt.feasible ? GREEN : "#fff"}
             stroke={GREEN}
             strokeWidth={2}
@@ -243,12 +263,12 @@ export function GraphPanel({
             Región factible (sombreada)
           </span>
         )}
-        {graph.z_line && (
+        {zSegment && (
           <span className="inline-flex items-center gap-2">
             <svg width="22" height="14" aria-hidden>
               <line x1="0" y1="7" x2="22" y2="7" stroke={RED} strokeWidth="2.6" />
             </svg>
-            Recta de isoutilidad en el óptimo
+            {zLevel !== undefined ? "Recta de isoutilidad" : "Recta de isoutilidad en el óptimo"}
           </span>
         )}
         {graph.path.length > 0 && (
@@ -267,7 +287,7 @@ export function GraphPanel({
             {l.redundant ? " (redundante)" : ""}
           </span>
         ))}
-        {graph.z_line && (
+        {zLevel === undefined && zSegment && (
           <span className="text-red">
             Recta de Z en el óptimo (isoutilidad): {expr(graph.c)} ={" "}
             {fmt(graph.vertices.find((v) => v.optimal)?.z ?? "0")}
@@ -286,10 +306,10 @@ export function GraphPanel({
           </thead>
           <tbody>
             {graph.vertices.map((v) => (
-              <tr key={v.label} className={v.optimal ? "font-semibold text-red" : ""}>
+              <tr key={v.label} className={isOptimal(v) ? "font-semibold text-red" : ""}>
                 <td className="border-b border-line px-2 py-1.5">
                   {v.label}
-                  {v.optimal ? " · óptimo" : ""}
+                  {isOptimal(v) ? " · óptimo" : ""}
                 </td>
                 <td className="border-b border-line px-2 py-1.5 text-right">
                   ({fmt(v.x)}, {fmt(v.y)})
