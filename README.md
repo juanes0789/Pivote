@@ -7,6 +7,9 @@ Proyecto de Optimización — Universidad de Antioquia, Facultad de Ingeniería 
 
 ## Qué hace
 
+- **Landing en `/`:** resuelve el problema 1 del enunciado mientras se baja (zoom al pivote, operaciones de fila,
+  recorrido en el gráfico, óptimo y sensibilidad). Sus datos salen del solver (`make landing-data`) y una prueba avisa
+  si quedan desactualizados. Con "reducir movimiento" se muestra como una secuencia estática. La herramienta está en `/app`.
 - **Entrada general:** Max/Min, hasta 10 variables y 10 restricciones (≤, ≥, =), lados derechos de cualquier
   signo, validación campo por campo (enteros, decimales con punto y fracciones como `2/5`).
 - **Métodos propios:** Gran M, simplex revisado o ambos con **comparación** de iteraciones.
@@ -37,6 +40,7 @@ Proyecto de Optimización — Universidad de Antioquia, Facultad de Ingeniería 
 make install   # dependencias de backend y frontend
 make dev       # backend en :8000 y frontend en http://localhost:5173
 make test      # pytest (backend) + vitest y tipos (frontend)
+make landing-data  # regenera los datos de la landing tras cambiar el solver
 make docker    # todo en Docker: http://localhost:8080
 ```
 
