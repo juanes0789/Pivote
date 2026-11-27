@@ -21,13 +21,19 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
  */
 export function Iteration({ index, length = "250%" }: { index: 0 | 1; length?: string }) {
   const reduced = usePrefersReducedMotion();
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const progress = useScrollProgress(ref, { length, enabled: !reduced });
   const s = iterationScript(steps[index], columns);
-  return reduced ? (
-    <StaticIteration index={index} s={s} />
-  ) : (
-    <AnimatedIteration sectionRef={ref} index={index} s={s} phase={phaseAt(progress, s.operations.length)} />
+  // ScrollTrigger envuelve lo que fija en un div propio: se fija este contenedor, que React nunca
+  // reemplaza, y adentro se cambia entre la versión animada y la estática sin romper el DOM.
+  return (
+    <div ref={ref} data-scene={`iter-${index + 1}`}>
+      {reduced ? (
+        <StaticIteration index={index} s={s} />
+      ) : (
+        <AnimatedIteration index={index} s={s} phase={phaseAt(progress, s.operations.length)} />
+      )}
+    </div>
   );
 }
 
@@ -83,7 +89,7 @@ function Operations({ s, shown }: { s: IterationScript; shown: number }) {
 
 function StaticIteration({ index, s }: { index: 0 | 1; s: IterationScript }) {
   return (
-    <section data-scene={`iter-${index + 1}`} className="border-t border-dashed border-frame px-6 py-20 sm:px-12">
+    <section className="border-t border-dashed border-frame px-6 py-20 sm:px-12">
       <Heading index={index} s={s} />
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[auto_minmax(16rem,1fr)] xl:items-start">
         <Tableau step={steps[index]} columns={columns} ratioNotes />
@@ -107,12 +113,10 @@ function StaticIteration({ index, s }: { index: 0 | 1; s: IterationScript }) {
 }
 
 function AnimatedIteration({
-  sectionRef,
   index,
   s,
   phase,
 }: {
-  sectionRef: React.RefObject<HTMLElement | null>;
   index: 0 | 1;
   s: IterationScript;
   phase: Phase;
@@ -128,8 +132,6 @@ function AnimatedIteration({
 
   return (
     <section
-      ref={sectionRef}
-      data-scene={`iter-${index + 1}`}
       className="relative h-[100svh] overflow-hidden border-t border-dashed border-frame bg-board"
     >
       <div className="relative flex h-full flex-col px-6 py-8 sm:px-12 sm:py-12">
@@ -165,9 +167,12 @@ function AnimatedIteration({
             aria-hidden={after === 0}
           >
             <div className="flex flex-col gap-8">
-              <Operations s={s} shown={phase.opsShown} />
+              {/* En pantallas angostas no caben ambos: primero las operaciones, luego el tablero nuevo. */}
+              <div className={phase.settled ? "max-lg:hidden" : ""}>
+                <Operations s={s} shown={phase.opsShown} />
+              </div>
               <div
-                className="transition-[opacity,transform] duration-300"
+                className={`transition-[opacity,transform] duration-300 ${phase.settled ? "" : "max-lg:hidden"}`}
                 style={{ opacity: phase.settled ? 1 : 0, transform: phase.settled ? "none" : "translateY(12px)" }}
               >
                 <h3 className="mb-3 text-lg font-semibold">Tablero nuevo</h3>
