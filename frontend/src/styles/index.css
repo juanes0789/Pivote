@@ -25,3 +25,11 @@ table.num {
     animation: none !important;
   }
 }
+
+/* Cuadrícula de pizarra de la landing. */
+.board-grid {
+  background-image:
+    linear-gradient(#eceef0 1px, transparent 1px),
+    linear-gradient(90deg, #eceef0 1px, transparent 1px);
+  background-size: 28px 28px;
+}
