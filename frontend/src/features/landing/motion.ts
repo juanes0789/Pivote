@@ -6,24 +6,34 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { navigationType, restoreTarget, SCROLL_KEY } from "./restoreScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const QUERY = "(prefers-reduced-motion: reduce)";
-const SCROLL_KEY = "pivote-landing-scroll";
-const media = () => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(QUERY) : null);
+const media = (query: string) =>
+  typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query) : null;
 
-/** true si la persona pidió menos movimiento (o si no hay navegador, como en las pruebas). */
-export function usePrefersReducedMotion(): boolean {
+/** Si se cumple una media query; `fallback` cuando no hay navegador (pruebas). */
+function useMediaQuery(query: string, fallback: boolean): boolean {
   return useSyncExternalStore(
     (cb) => {
-      const m = media();
+      const m = media(query);
       m?.addEventListener("change", cb);
       return () => m?.removeEventListener("change", cb);
     },
-    () => media()?.matches ?? true,
-    () => true,
+    () => media(query)?.matches ?? fallback,
+    () => fallback,
   );
+}
+
+/** true si la persona pidió menos movimiento (o si no hay navegador, como en las pruebas). */
+export function usePrefersReducedMotion(): boolean {
+  return useMediaQuery("(prefers-reduced-motion: reduce)", true);
+}
+
+/** Pantalla de 1024 px o más: ahí caben las escenas fijadas que son más altas. */
+export function useIsWide(): boolean {
+  return useMediaQuery("(min-width: 1024px)", false);
 }
 
 /**
@@ -72,6 +82,8 @@ export function useScrollProgress(
  * Parallax: cada elemento con data-speed sube más rápido o más lento que el scroll
  * (0.2 la cuadrícula, 0.5 el contenido, 1 las notas a mano), dentro de su sección.
  */
+let restored = false;
+
 export function useParallax(root: RefObject<HTMLElement | null>, enabled: boolean): void {
   useLayoutEffect(() => {
     const el = root.current;
@@ -88,14 +100,16 @@ export function useParallax(root: RefObject<HTMLElement | null>, enabled: boolea
     }, el);
     // Las fuentes (Kalam) cambian la altura de las escenas: hay que recalcular dónde empieza cada una.
     const refresh = () => ScrollTrigger.refresh();
-    // Al recargar, el navegador intenta volver a la posición antes de que la landing exista (se carga
-    // aparte) y termina arriba. Se guarda la posición y se restaura cuando las escenas ya están medidas.
-    const saved = Number(sessionStorage.getItem(SCROLL_KEY) ?? 0);
+    // Al recargar se vuelve al mismo punto (ver restoreScroll.ts), una sola vez por carga de la página.
+    const target = restored ? null : restoreTarget(navigationType(), sessionStorage.getItem(SCROLL_KEY));
     const save = () => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
     window.addEventListener("pagehide", save);
+    let cancelled = false; // si la landing ya no está cuando cargan las fuentes, no se toca nada
     document.fonts?.ready.then(() => {
+      if (cancelled) return;
       refresh();
-      if (saved > 0 && window.scrollY === 0) window.scrollTo(0, saved);
+      if (target !== null && window.scrollY === 0) window.scrollTo(0, target);
+      restored = true;
     });
     let timer = 0;
     const onResize = () => {
@@ -106,7 +120,7 @@ export function useParallax(root: RefObject<HTMLElement | null>, enabled: boolea
     return () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pagehide", save);
-      save(); // al ir a /app y volver, se regresa al mismo punto
+      cancelled = true;
       window.clearTimeout(timer);
       ctx.revert();
     };
