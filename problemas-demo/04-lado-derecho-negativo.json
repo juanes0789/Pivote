@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "nombre": "Lado derecho negativo y decimales",
+  "descripcion": "Una restricción con lado derecho negativo (se multiplica por −1) y coeficientes con punto decimal y fracción.",
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "1.5",
+      "2"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "-1",
+          "-1"
+        ],
+        "relation": ">=",
+        "rhs": "-8"
+      },
+      {
+        "coefficients": [
+          "1/2",
+          "1"
+        ],
+        "relation": "<=",
+        "rhs": "5"
+      },
+      {
+        "coefficients": [
+          "1",
+          "-1"
+        ],
+        "relation": "<=",
+        "rhs": "2"
+      }
+    ]
+  }
+}

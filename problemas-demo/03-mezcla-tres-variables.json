@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "nombre": "Mezcla con una igualdad (tres variables)",
+  "descripcion": "Igualdad y ≥ con tres variables: el gráfico no aplica; sirve para comparar Gran M con el revisado.",
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "2",
+      "3",
+      "1"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "1",
+          "1",
+          "1"
+        ],
+        "relation": "=",
+        "rhs": "10"
+      },
+      {
+        "coefficients": [
+          "1",
+          "-1",
+          "0"
+        ],
+        "relation": ">=",
+        "rhs": "2"
+      },
+      {
+        "coefficients": [
+          "0",
+          "1",
+          "2"
+        ],
+        "relation": "<=",
+        "rhs": "12"
+      }
+    ]
+  }
+}

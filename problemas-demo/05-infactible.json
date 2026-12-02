@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "nombre": "Pedido imposible",
+  "descripcion": "Restricciones incompatibles: la artificial queda en la base y el problema es infactible.",
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "2",
+      "1"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "1",
+          "1"
+        ],
+        "relation": "<=",
+        "rhs": "3"
+      },
+      {
+        "coefficients": [
+          "1",
+          "0"
+        ],
+        "relation": ">=",
+        "rhs": "5"
+      }
+    ]
+  }
+}

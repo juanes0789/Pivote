@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "nombre": "Ganancia sin límite",
+  "descripcion": "La columna que entra no tiene coeficientes positivos: el problema no está acotado.",
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "2",
+      "1"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "1",
+          "-1"
+        ],
+        "relation": "<=",
+        "rhs": "2"
+      },
+      {
+        "coefficients": [
+          "1",
+          "0"
+        ],
+        "relation": ">=",
+        "rhs": "1"
+      }
+    ]
+  }
+}

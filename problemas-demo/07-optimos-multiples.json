@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "nombre": "Óptimos múltiples",
+  "descripcion": "La función objetivo es paralela a una restricción activa: hay un segmento de soluciones óptimas.",
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "4",
+      "2"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "2",
+          "1"
+        ],
+        "relation": "<=",
+        "rhs": "8"
+      },
+      {
+        "coefficients": [
+          "1",
+          "0"
+        ],
+        "relation": "<=",
+        "rhs": "3"
+      },
+      {
+        "coefficients": [
+          "0",
+          "1"
+        ],
+        "relation": "<=",
+        "rhs": "6"
+      }
+    ]
+  }
+}

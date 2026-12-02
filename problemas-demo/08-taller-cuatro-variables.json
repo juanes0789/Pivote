@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "nombre": "Taller con cuatro productos",
+  "descripcion": "Cuatro variables y tres recursos: muestra el tamaño real que maneja Pivote (hasta 10 × 10).",
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "5",
+      "4",
+      "3",
+      "6"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "2",
+          "3",
+          "1",
+          "4"
+        ],
+        "relation": "<=",
+        "rhs": "40"
+      },
+      {
+        "coefficients": [
+          "4",
+          "1",
+          "2",
+          "3"
+        ],
+        "relation": "<=",
+        "rhs": "30"
+      },
+      {
+        "coefficients": [
+          "3",
+          "4",
+          "2",
+          "1"
+        ],
+        "relation": "<=",
+        "rhs": "36"
+      }
+    ]
+  }
+}

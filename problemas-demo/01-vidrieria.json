@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "nombre": "Producción de una vidriería (dos productos, tres plantas)",
+  "descripcion": "Máximo con solo holguras: tablero limpio y método gráfico.",
+  "problem": {
+    "sense": "max",
+    "objective": [
+      "3",
+      "5"
+    ],
+    "constraints": [
+      {
+        "coefficients": [
+          "1",
+          "0"
+        ],
+        "relation": "<=",
+        "rhs": "4"
+      },
+      {
+        "coefficients": [
+          "0",
+          "2"
+        ],
+        "relation": "<=",
+        "rhs": "12"
+      },
+      {
+        "coefficients": [
+          "3",
+          "2"
+        ],
+        "relation": "<=",
+        "rhs": "18"
+      }
+    ]
+  }
+}
