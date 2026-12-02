@@ -5,6 +5,9 @@ equipo — **Gran M** (tablero) y **simplex revisado** — mostrando el proceso 
 
 Proyecto de Optimización — Universidad de Antioquia, Facultad de Ingeniería (2026-2).
 
+**En línea:** https://pivote-green.vercel.app (herramienta en https://pivote-green.vercel.app/app).
+El backend está en el plan gratuito de Render: la primera petición tras un rato sin uso puede tardar cerca de un minuto.
+
 ## Qué hace
 
 - **Landing en `/`:** resuelve el problema 1 del enunciado mientras se baja (zoom al pivote, operaciones de fila,
@@ -56,7 +59,7 @@ cd frontend && npm install && npm run dev
 - **Backend (Render):** New → Blueprint → este repositorio (usa `render.yaml`). Definir `PIVOTE_CORS_ORIGINS`
   con la URL del frontend.
 - **Frontend (Vercel):** importar el repositorio con *Root Directory* `frontend` y la variable
-  `VITE_API_URL` = URL del backend en Render (ej. `https://pivote-api.onrender.com`).
+  `VITE_API_URL` = URL del backend en Render (el desplegado es `https://pivote-api-945d.onrender.com`).
 - **Plan B en la sustentación:** `docker compose up --build` levanta todo en http://localhost:8080.
 
 El plan gratuito de Render apaga el backend tras un rato sin uso; la interfaz muestra "Conectando con el
